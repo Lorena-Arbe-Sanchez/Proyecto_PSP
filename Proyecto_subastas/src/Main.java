@@ -1,5 +1,7 @@
 import java.util.Scanner;
 
+// TODO : Si hacemos lo de SSL hay q guardarlo todo en rutas donde Eider pueda acceder (debe poder tenerlo, así que añadirlo al proyecto donde sea necesario)
+
 public class Main {
 
     // TODO : Esto se supone que tendría q estar en el servidor
@@ -20,7 +22,8 @@ public class Main {
                     2. Autenticarse
                     3. Ver catálogo de subastas
                     4. Realizar una puja (que se firmará digitalmente)
-                    5. Salir
+                    5. Cerrar sesión
+                    6. Salir
                     
                     Elige una opción del menú:""");
 
@@ -44,6 +47,10 @@ public class Main {
                     break;
 
                 case "5":
+                    // todo
+                    break;
+
+                case "6":
                     salir = true;
                     System.out.println("Agur.");
                     break;
