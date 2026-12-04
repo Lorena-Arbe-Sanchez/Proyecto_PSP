@@ -1,13 +1,83 @@
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
-void main() {
-    //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-    // to see how IntelliJ IDEA suggests fixing it.
-    IO.println(String.format("Hello and welcome!"));
+import java.util.Scanner;
 
-    for (int i = 1; i <= 5; i++) {
-        //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-        // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-        IO.println("i = " + i);
+public class Main {
+
+    // TODO : Esto se supone que tendría q estar en el servidor
+
+    static void main(String[] args) {
+
+        // TODO : Almacenar los datos como queramos (array) --> Tener unos 3 datos de prueba (10 artículos y 3 usuarios) y luego en la ejecución probar a crear 1
+
+        Scanner sc = new Scanner(System.in);
+
+        boolean salir = false;
+
+        while (!salir) {
+
+            System.out.println("""
+                    Posibles acciones a realizar:
+                    1. Dar de alta un usuario
+                    2. Autenticarse
+                    3. Ver catálogo de subastas
+                    4. Realizar una puja (que se firmará digitalmente)
+                    5. Salir
+                    
+                    Elige una opción del menú:""");
+
+            String opcionMenu = sc.nextLine();
+
+            switch (opcionMenu) {
+                case "1":
+                    System.out.println("Dar de alta un usuario");
+                    break;
+
+                case "2":
+                    System.out.println("Autenticarse");
+                    break;
+
+                case "3":
+                    System.out.println("Ver catálogo de subastas");
+                    break;
+
+                case "4":
+                    System.out.println("Realizar una puja");
+                    break;
+
+                case "5":
+                    salir = true;
+                    System.out.println("Agur.");
+                    break;
+
+                default:
+                    System.out.println("Opción no válida.");
+            }
+        }
+
+        //
     }
 }
+
+// TODO : Mirar el ej de guardar usuarios (el de loguearse y tal)
+// TODO : Mirar los ejs de validar datos
+// TODO : Mirar el ej más explicado / mejor hecho (¿será de los últimos?) de compartición de datos y envios/recepciones
+// TODO : Mirar los ejs de Eider que tengan hasheos y demás
+
+/*
+Elegir opción del menú:
+1) Ver catalogo de subastas
+2) Hacer puja (firmada digitalmente)
+3) Salir
+
+1) →
+Artículos en subasta:
+- 1, nombre, precio, mejor postor
+- 2, nombre, precio, mejor postor
+- 3, nombre, precio, mejor postor
+
+2) →
+Introducir: id artículo
+Introducir: importe puja
+Sacar: estado
+
+Menú otra vez
+ */
