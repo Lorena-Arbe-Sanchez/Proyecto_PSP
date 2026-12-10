@@ -1,7 +1,112 @@
+import Clases.Usuario;
+
+import java.io.*;
+import java.net.InetAddress;
+import java.net.Socket;
+import java.net.UnknownHostException;
+import java.util.Scanner;
+
+// Gestionará la conexión con el servidor y las peticiones.
+
 public class Cliente {
 
-    static void main(String[] args) {
+    static void main(String[] args) throws IOException {
 
-        // Gestionará la conexión con el servidor y las peticiones.
+        Scanner sc = new Scanner(System.in);
+
+        InetAddress direccion = InetAddress.getByName("127.0.0.1");
+        int puerto = 6000;
+
+        Socket socket = new Socket(direccion, puerto);
+
+        // Para leer por teclado
+        BufferedReader teclado = new BufferedReader(new InputStreamReader(System.in));
+
+        System.out.println("""
+                Posibles acciones a realizar:
+                1. Dar de alta un usuario
+                2. Autenticarse
+                3. Ver catálogo de subastas
+                4. Realizar una puja (que se firmará digitalmente)
+                5. Cerrar sesión
+                6. Salir
+                
+                Elige una opción del menú:""");
+
+//        String opcionMenu = teclado.readLine();
+
+        String opcionMenu = sc.nextLine();
+
+        switch (opcionMenu) {
+            case "1":
+                // todo : pedir datos, crear objeto, pasar al server y validarlo
+
+                System.out.println("Ingresa tu nombre:");
+                String nombre = sc.nextLine();
+                System.out.println("Ingresa tu primer apellido:");
+                String apellido1 = sc.nextLine();
+                System.out.println("Ingresa tu segundo apellido:");
+                String apellido2 = sc.nextLine();
+                System.out.println("Ingresa tu edad:");
+                String edad = sc.nextLine();
+                System.out.println("Ingresa tu email:");
+                String email = sc.nextLine();
+                System.out.println("Ingresa tu nombre de usuario:");
+                String nombreUsuario = sc.nextLine();
+                System.out.println("Ingresa tu contraseña:");
+                String contrasena = sc.nextLine();
+
+                Usuario usuario = new Usuario(nombre, apellido1, apellido2, edad, email, nombreUsuario, contrasena);
+
+                // todo : pasarlo cifrado (principalmente contraseña) al servidor
+                ObjectOutputStream salida = new ObjectOutputStream(socket.getOutputStream());
+                salida.writeObject(usuario);
+
+                break;
+            case "2":
+                System.out.println("Autenticarse");
+                break;
+
+            case "3":
+                System.out.println("Ver catálogo de subastas");
+                break;
+
+            case "4":
+                System.out.println("Realizar una puja");
+                break;
+
+            case "5":
+                //
+                break;
+
+            case "6":
+                System.out.println("Agur.");
+                break;
+
+            default:
+                System.out.println("Opción no válida.");
+        }
+
+
+        // Crear objeto con los 2 primeros valores
+        Multiplicacion multiplicacion = new Multiplicacion();
+        multiplicacion.setParametro1(parametro1);
+        multiplicacion.setParametro2(parametro2);
+
+        // Enviar objeto al servidor
+        ObjectOutputStream salida = new ObjectOutputStream(socket.getOutputStream());
+        salida.writeObject(multiplicacion);
+        System.out.println("Objeto enviado al servidor: Datos{parametro1=" + multiplicacion.getParametro1() +
+                ", parametro2=" + multiplicacion.getParametro2() + ", resultado=" + multiplicacion.getResultado() + "}");
+
+        // Recibir objeto actualizado del cliente
+        ObjectInputStream entrada = new ObjectInputStream(socket.getInputStream());
+        Multiplicacion multiplicacionUpdate = (Multiplicacion) entrada.readObject();
+        System.out.println("Objeto recibido del servidor:" +
+                "\nparametro1 = " + multiplicacionUpdate.getParametro1() +
+                "\nparametro1 = " + multiplicacionUpdate.getParametro2() +
+                "\nresultado = " + multiplicacionUpdate.getResultado());
+
+        socket.close();
     }
 }
