@@ -37,7 +37,7 @@ public class Servidor {
             System.out.println(mensajeError);
         } else {
             // Continuar con el programa
-            // todo
+            // todo : guardar los usuarios en Map de clave-valor y subastas en ArrayList
         }
 
 

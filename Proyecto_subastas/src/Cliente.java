@@ -9,6 +9,10 @@ import java.util.Scanner;
 
 public class Cliente {
 
+    // TODO : Con usar "usuarioActivo" se podría quitar "logueado", no?
+    private static boolean logueado = false;
+    private static Usuario usuarioActivo = null;
+
     static void main(String[] args) throws IOException {
 
         Scanner sc = new Scanner(System.in);
@@ -21,86 +25,123 @@ public class Cliente {
         // Para leer por teclado
         BufferedReader teclado = new BufferedReader(new InputStreamReader(System.in));
 
-        System.out.println("""
-                Posibles acciones a realizar:
-                1. Dar de alta un usuario
-                2. Autenticarse
-                3. Ver catálogo de subastas
-                4. Realizar una puja (que se firmará digitalmente)
-                5. Cerrar sesión
-                6. Salir
-                
-                Elige una opción del menú:""");
+        String opcionMenu;
+
+        do {
+
+            if (!logueado) {
+                System.out.println("""
+                        Posibles acciones a realizar:
+                        1. Dar de alta un usuario
+                        2. Autenticarse
+                        6. Salir
+                        
+                        Elige una opción del menú:""");
+            } else {
+                System.out.println("""
+                        Posibles acciones a realizar:
+                        1. Dar de alta un usuario
+                        2. Autenticarse
+                        3. Ver catálogo de subastas
+                        4. Realizar una puja (que se firmará digitalmente)
+                        5. Cerrar sesión
+                        6. Salir
+                        
+                        Elige una opción del menú:""");
+            }
 
 //        String opcionMenu = teclado.readLine();
 
-        String opcionMenu = sc.nextLine();
+            opcionMenu = sc.nextLine();
 
-        switch (opcionMenu) {
-            case "1":
-                // Habrá que pedir los datos, crear el objeto, enviarlo cifrado al servidor y validarlo allí
+            switch (opcionMenu) {
+                case "1":
+                    // Habrá que pedir los datos, crear el objeto, enviarlo cifrado al servidor y validarlo allí
 
-                // TODO : Cuando funcione, hacer que vaya validando según se teclean los datos, para poder hacer bucle de volver a pedirlos
+                    // TODO : Cuando funcione, hacer que vaya validando según se teclean los datos, para poder hacer bucle de volver a pedirlos
 
-                // Pedir los datos
-                System.out.println("Ingresa tu nombre:");
-                String nombre = sc.nextLine();
-                System.out.println("Ingresa tu primer apellido:");
-                String apellido1 = sc.nextLine();
-                System.out.println("Ingresa tu segundo apellido:");
-                String apellido2 = sc.nextLine();
-                System.out.println("Ingresa tu edad:");
-                int edad = sc.nextInt();
-                System.out.println("Ingresa tu email:");
-                String email = sc.nextLine();
-                System.out.println("Ingresa tu nombre de usuario:");
-                String username = sc.nextLine();
-                System.out.println("Ingresa tu contraseña:");
-                String contrasena = sc.nextLine();
+                    // Pedir los datos
+                    System.out.println("Ingresa tu nombre:");
+                    String nombre = sc.nextLine();
+                    System.out.println("Ingresa tu primer apellido:");
+                    String apellido1 = sc.nextLine();
+                    System.out.println("Ingresa tu segundo apellido:");
+                    String apellido2 = sc.nextLine();
+                    System.out.println("Ingresa tu edad:");
+                    int edad = sc.nextInt();
+                    System.out.println("Ingresa tu email:");
+                    String email = sc.nextLine();
+                    System.out.println("Ingresa tu nombre de usuario:");
+                    String username = sc.nextLine();
+                    System.out.println("Ingresa tu contraseña:");
+                    String contrasena = sc.nextLine();
 
-                // Crear el objeto
-                Usuario usuario = new Usuario(nombre, apellido1, apellido2, edad, email, username, contrasena);
+                    // Crear el objeto
+                    Usuario usuario = new Usuario(nombre, apellido1, apellido2, edad, email, username, contrasena);
 
-                // Enviarlo cifrado (principalmente la contraseña) al servidor
-                // TODO : Antes de enviarlo hay que cifrarlo
-                ObjectOutputStream salida = new ObjectOutputStream(socket.getOutputStream());
-                salida.writeObject(usuario);
+                    // Enviarlo cifrado (principalmente la contraseña) al servidor
+                    // TODO : Antes de enviarlo hay que cifrarlo
+                    ObjectOutputStream salida = new ObjectOutputStream(socket.getOutputStream());
+                    salida.writeObject(usuario);
 
-                break;
-            case "2":
-                System.out.println("Autenticarse");
-                break;
+                    break;
+                case "2":
+                    System.out.println("Autenticarse");
+                    // todo : habrá que pedir el username y contraseña, y comprobar con lo del servidor + luego signar a "usuarioActivo"
 
-            case "3":
-                /*
-                Artículos en subasta:
-                - 1, nombre, precio, mejor postor
-                - 2, nombre, precio, mejor postor
-                - 3, nombre, precio, mejor postor
-                 */
-                System.out.println("Ver catálogo de subastas");
-                break;
+                    break;
 
-            case "4":
-                /*
-                Introducir: id artículo
-                Introducir: importe puja
-                Sacar: estado
-                 */
-                System.out.println("Realizar una puja");
-                break;
+                case "3":
+                    // Solo los usuarios logueados podrán acceder a esta opción
+                    if (!logueado) {
+                        System.out.println("Se debe estar logueado para acceder a esta opción.");
+                    } else {
+                        // todo : mandar al servidor q esta ha sido la opción elegida (para que se manden y reciban aquí los artículos)
+                        /*
+                        Artículos en subasta:
+                        - 1, nombre, precio, mejor postor
+                        - 2, nombre, precio, mejor postor
+                        - 3, nombre, precio, mejor postor
+                         */
 
-            case "5":
-                //
-                break;
+                        String listadoSubastas = "";
 
-            case "6":
-                System.out.println("Agur.");
-                break;
+                        System.out.println(listadoSubastas);
+                    }
 
-            default:
-                System.out.println("Opción no válida.");
+                    break;
+
+                case "4":
+                    // Solo los usuarios logueados podrán acceder a esta opción
+                    if (!logueado) {
+                        System.out.println("Se debe estar logueado para acceder a esta opción.");
+                    } else {
+                        /*
+                        Introducir: id artículo
+                        Introducir: importe puja
+                        Sacar: estado
+                         */
+
+                        // todo : pedir datos de la puja y mandar CIFRADOS Y CON FIRMA al servidor / hilo...
+                    }
+
+                    break;
+
+                case "5":
+                    // Solo los usuarios logueados podrán acceder a esta opción
+                    usuarioActivo = null;
+                    break;
+
+                case "6":
+                    System.out.println("Agur.");
+                    break;
+
+                default:
+                    System.out.println("Opción no válida.");
+            }
+
         }
+        while (!opcionMenu.equals("6"));
 
 
         // Crear objeto con los 2 primeros valores
@@ -122,6 +163,7 @@ public class Cliente {
                 "\nparametro1 = " + multiplicacionUpdate.getParametro2() +
                 "\nresultado = " + multiplicacionUpdate.getResultado());
 
+        // TODO : Cerrar todo lo abierto
         socket.close();
     }
 }
