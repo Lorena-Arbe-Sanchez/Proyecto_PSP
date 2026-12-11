@@ -7,7 +7,7 @@ public class Usuario implements Serializable {
     private String nombre;
     private String apellido1;
     private String apellido2;
-    private String edad;
+    private int edad;
     private String email;
     private String usuario;
     private String contrasena;
@@ -15,7 +15,7 @@ public class Usuario implements Serializable {
     public Usuario() {
     }
 
-    public Usuario(String nombre, String apellido1, String apellido2, String edad, String email, String usuario, String contrasena) {
+    public Usuario(String nombre, String apellido1, String apellido2, int edad, String email, String usuario, String contrasena) {
         this.nombre = nombre;
         this.apellido1 = apellido1;
         this.apellido2 = apellido2;
@@ -49,11 +49,11 @@ public class Usuario implements Serializable {
         this.apellido2 = apellido2;
     }
 
-    public String getEdad() {
+    public int getEdad() {
         return edad;
     }
 
-    public void setEdad(String edad) {
+    public void setEdad(int edad) {
         this.edad = edad;
     }
 

@@ -3,7 +3,6 @@ import Clases.Usuario;
 import java.io.*;
 import java.net.InetAddress;
 import java.net.Socket;
-import java.net.UnknownHostException;
 import java.util.Scanner;
 
 // Gestionará la conexión con el servidor y las peticiones.
@@ -39,8 +38,11 @@ public class Cliente {
 
         switch (opcionMenu) {
             case "1":
-                // todo : pedir datos, crear objeto, pasar al server y validarlo
+                // Habrá que pedir los datos, crear el objeto, enviarlo cifrado al servidor y validarlo allí
 
+                // TODO : Cuando funcione, hacer que vaya validando según se teclean los datos, para poder hacer bucle de volver a pedirlos
+
+                // Pedir los datos
                 System.out.println("Ingresa tu nombre:");
                 String nombre = sc.nextLine();
                 System.out.println("Ingresa tu primer apellido:");
@@ -48,17 +50,19 @@ public class Cliente {
                 System.out.println("Ingresa tu segundo apellido:");
                 String apellido2 = sc.nextLine();
                 System.out.println("Ingresa tu edad:");
-                String edad = sc.nextLine();
+                int edad = sc.nextInt();
                 System.out.println("Ingresa tu email:");
                 String email = sc.nextLine();
                 System.out.println("Ingresa tu nombre de usuario:");
-                String nombreUsuario = sc.nextLine();
+                String username = sc.nextLine();
                 System.out.println("Ingresa tu contraseña:");
                 String contrasena = sc.nextLine();
 
-                Usuario usuario = new Usuario(nombre, apellido1, apellido2, edad, email, nombreUsuario, contrasena);
+                // Crear el objeto
+                Usuario usuario = new Usuario(nombre, apellido1, apellido2, edad, email, username, contrasena);
 
-                // todo : pasarlo cifrado (principalmente contraseña) al servidor
+                // Enviarlo cifrado (principalmente la contraseña) al servidor
+                // TODO : Antes de enviarlo hay que cifrarlo
                 ObjectOutputStream salida = new ObjectOutputStream(socket.getOutputStream());
                 salida.writeObject(usuario);
 
@@ -68,10 +72,21 @@ public class Cliente {
                 break;
 
             case "3":
+                /*
+                Artículos en subasta:
+                - 1, nombre, precio, mejor postor
+                - 2, nombre, precio, mejor postor
+                - 3, nombre, precio, mejor postor
+                 */
                 System.out.println("Ver catálogo de subastas");
                 break;
 
             case "4":
+                /*
+                Introducir: id artículo
+                Introducir: importe puja
+                Sacar: estado
+                 */
                 System.out.println("Realizar una puja");
                 break;
 

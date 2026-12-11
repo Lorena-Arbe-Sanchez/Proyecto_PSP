@@ -1,5 +1,6 @@
 import Clases.Usuario;
 
+import javax.swing.*;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
@@ -23,9 +24,22 @@ public class Servidor {
 
         System.out.println("Servidor TCP multicliente escuchando en el puerto " + puerto);
 
-        // TODO : Recibir objeto desde el cliente
+        // Recibir objeto desde el cliente
         ObjectInputStream entrada = new ObjectInputStream(socket.getInputStream());
         Usuario usuario = (Usuario) entrada.readObject();
+
+        // Validar los datos del usuario para poder continuar
+        String mensajeError = Validaciones.validarUsuario(usuario);
+
+        // Si el mensaje de error tiene contenido, se mostrará el error
+        // TODO : Hacer que lo muestre en bucle o como "throw Exception" o algo
+        if (!mensajeError.isBlank()) {
+            System.out.println(mensajeError);
+        } else {
+            // Continuar con el programa
+            // todo
+        }
+
 
         System.out.println("Cliente conectado desde " + socket.getInetAddress());
 
