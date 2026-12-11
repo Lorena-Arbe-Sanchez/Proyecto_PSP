@@ -1,4 +1,5 @@
 import Clases.Articulo;
+import Clases.Puja;
 import Clases.Usuario;
 
 import javax.swing.*;
@@ -8,8 +9,8 @@ import java.io.ObjectOutputStream;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.Calendar;
+import java.util.GregorianCalendar;
 
 // Abrirá el servidor y aceptará conexiones.
 
@@ -19,18 +20,53 @@ public class Servidor {
 
         // Crear Base de Datos local
 
-        // todo : guardar usuarios, articulos y pujas (11/12/2026)
-
         // ArrayList para guardar los usuarios
         ArrayList<Usuario> listaUsuarios = new ArrayList<>();
-        listaUsuarios.add(new Usuario("", "", "", 20, "", "Usuario1", "Usuario1+"));
-        listaUsuarios.add(new Usuario("", "", "", 20, "", "Usuario2", "Usuario2+"));
-        listaUsuarios.add(new Usuario("", "", "", 20, "", "Usuario3", "Usuario3+"));
+
+        listaUsuarios.add(new Usuario("Lucía", "Martín", "Pérez", 24, "lucia.martin@gmail.com", "Usuario1", "Usuario1+"));
+        listaUsuarios.add(new Usuario("Íñigo", "García", "López", 32, "inigo.garcia@outlook.es", "Usuario2", "Usuario2+"));
+        listaUsuarios.add(new Usuario("Ane", "Fernández", "Ruiz", 28, "ane.fernandez@hotmail.com", "Usuario3", "Usuario3+"));
 
         // ArrayList para guardar el listado de artículos en subasta
         ArrayList<Articulo> listaArticulos = new ArrayList<>();
-        listaArticulos.add(new Articulo(1, "", 1f, listaUsuarios.get(0)));
-        // todo : hacer 10 (11/12/2026)
+
+        listaArticulos.add(new Articulo(0, "Auriculares inalámbricos", "Auriculares Bluetooth con cancelación de ruido y estuche de carga.", 18f, listaUsuarios.get(2)));
+        listaArticulos.add(new Articulo(1, "Reloj inteligente", "Smartwatch con monitorización de actividad física, notificaciones y pantalla táctil.", 30f, listaUsuarios.get(1)));
+        listaArticulos.add(new Articulo(2, "Cámara instantánea", "Cámara fotográfica instantánea en buen estado, con flash integrado.", 45f, null));
+        listaArticulos.add(new Articulo(3, "Teclado mecánico", "Teclado mecánico gaming con iluminación RGB y conexión USB.", 40f, listaUsuarios.get(0)));
+        listaArticulos.add(new Articulo(4, "Consola retro", "Consola de videojuegos clásica con varios juegos incluidos.", 60f, listaUsuarios.get(2)));
+        listaArticulos.add(new Articulo(5, "Altavoz Bluetooth", "Altavoz portátil inalámbrico con batería recargable y sonido estéreo.", 22f, null));
+        listaArticulos.add(new Articulo(6, "Tablet", "Tablet de 10 pulgadas con pantalla táctil y conexión Wi-Fi.", 35f, listaUsuarios.get(2)));
+        listaArticulos.add(new Articulo(7, "Monitor", "Monitor LED de 24 pulgadas con resolución Full HD.", 120f, null));
+        listaArticulos.add(new Articulo(8, "Bicicleta", "Bicicleta de montaña con cuadro de aluminio y 21 velocidades.", 150f, null));
+        listaArticulos.add(new Articulo(9, "Silla gaming", "Silla ergonómica reclinable con reposabrazos ajustables.", 80f, null));
+
+        // ArrayList para guardar las pujas
+        ArrayList<Puja> listaPujas = new ArrayList<>();
+
+        // Artículo 0: dos pujas, la segunda supera a la primera
+        listaPujas.add(new Puja(0, 0, 1, 15f, new GregorianCalendar(2026, Calendar.DECEMBER, 9).getTime(), Puja.Estado.SUPERADA));
+        listaPujas.add(new Puja(1, 0, 2, 18f, new GregorianCalendar(2026, Calendar.DECEMBER, 10).getTime(), Puja.Estado.ACEPTADA));
+
+        // Artículo 1: dos pujas, la segunda supera a la primera
+        listaPujas.add(new Puja(2, 1, 0, 25f, new GregorianCalendar(2026, Calendar.DECEMBER, 8).getTime(), Puja.Estado.SUPERADA));
+        listaPujas.add(new Puja(3, 1, 1, 30f, new GregorianCalendar(2026, Calendar.DECEMBER, 9).getTime(), Puja.Estado.ACEPTADA));
+
+        // Artículo 2: puja rechazada
+        listaPujas.add(new Puja(4, 2, 0, 43f, new GregorianCalendar(2026, Calendar.DECEMBER, 10).getTime(), Puja.Estado.RECHAZADA));
+
+        // Artículo 3: una puja aceptada
+        listaPujas.add(new Puja(5, 3, 0, 40f, new GregorianCalendar(2026, Calendar.DECEMBER, 10).getTime(), Puja.Estado.ACEPTADA));
+
+        // Artículo 4: dos pujas, la segunda supera a la primera
+        listaPujas.add(new Puja(6, 4, 1, 55f, new GregorianCalendar(2026, Calendar.DECEMBER, 8).getTime(), Puja.Estado.SUPERADA));
+        listaPujas.add(new Puja(7, 4, 2, 60f, new GregorianCalendar(2026, Calendar.DECEMBER, 11).getTime(), Puja.Estado.ACEPTADA));
+
+        // Artículo 5: puja rechazada
+        listaPujas.add(new Puja(8, 5, 1, 21f, new GregorianCalendar(2026, Calendar.DECEMBER, 11).getTime(), Puja.Estado.RECHAZADA));
+
+        // Artículo 6: una puja aceptada
+        listaPujas.add(new Puja(9, 6, 2, 35f, new GregorianCalendar(2026, Calendar.DECEMBER, 11).getTime(), Puja.Estado.ACEPTADA));
 
 
         int puerto = 6000;
@@ -52,17 +88,36 @@ public class Servidor {
         String mensajeError = Validaciones.validarUsuario(usuario);
 
         // Si el mensaje de error tiene contenido, se mostrará el error
-        // TODO : Hacer que lo muestre en bucle o como "throw Exception" o algo
+        // TODO : Hacer que lo muestre en bucle o como "throw Exception" o que lo mande de vuelta al cliente o algo
         if (!mensajeError.isBlank()) {
+            // todo : el mensaje habría q mandarlo de vuelta al cliente para mostrarlo allí
             System.out.println(mensajeError);
         } else {
-            // Continuar con el programa
+            // Continuar con el programa: guardar el usuario
             listaUsuarios.add(usuario);
-            // todo : ¿algo más? (11/12/2026)
         }
 
+        // todo : revisar si esto está bien
+        // Recibir las credenciales de la opción 2 del menú (loguearse)
+        String user = entrada.readLine();
+        String password = entrada.readLine();
+        // todo : primero hay que validar las credenciales para ver si cumplen los patrones
+        // Buscar credenciales en el Arraylist
+        Usuario usuarioBusqueda = null;
+        boolean encontrado = false;
+        for (int i = 0; i < listaUsuarios.size() && !encontrado; i++) {
+            if (listaUsuarios.get(i).getUsuario().equals(user) &&
+                    listaUsuarios.get(i).getContrasena().equals(password)) {
+                usuarioBusqueda = listaUsuarios.get(i);
+                encontrado = true;
+            }
+        }
+        // Enviar objeto al cliente
+        salida.writeObject(usuarioBusqueda);
 
-        System.out.println("Cliente conectado desde " + socket.getInetAddress());
+
+// ------------------------------------------------------------------------------- (apuntes de otros ejs)
+        /*System.out.println("Cliente conectado desde " + socket.getInetAddress());
 
         System.out.println("Objeto recibido: parametro1=" + multiplicacion.getParametro1() +
                 ", parametro2=" + multiplicacion.getParametro2());
@@ -75,7 +130,7 @@ public class Servidor {
         // Enviar objeto actualizado al cliente
         salida.writeObject(multiplicacion);
 
-        System.out.println("Objeto enviado al cliente.");
+        System.out.println("Objeto enviado al cliente.");*/
 
         socket.close();
         servidor.close();

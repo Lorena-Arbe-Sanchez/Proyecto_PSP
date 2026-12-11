@@ -13,7 +13,7 @@ public class Cliente {
     private static boolean logueado = false;
     private static Usuario usuarioActivo = null;
 
-    static void main(String[] args) throws IOException {
+    static void main(String[] args) throws IOException, ClassNotFoundException {
 
         Scanner sc = new Scanner(System.in);
 
@@ -86,9 +86,27 @@ public class Cliente {
 
                     break;
                 case "2":
-                    System.out.println("Autenticarse");
-                    // todo : habrá que pedir el username y contraseña, y comprobar con lo del servidor + luego signar a "usuarioActivo"
-                    // todo : 11/12/2026
+                    // Habrá que pedir el username y contraseña, y comprobar con lo del servidor
+
+                    System.out.println("Ingresa tu nombre de usuario:");
+                    String user = sc.nextLine();
+                    System.out.println("Ingresa tu contraseña:");
+                    String password = sc.nextLine();
+
+                    // Mandar al servidor para buscarlo y si existe, devolver el objeto
+                    ObjectOutputStream salida2 = new ObjectOutputStream(socket.getOutputStream());
+                    salida2.writeObject(user);
+                    salida2.writeObject(password);
+
+                    // Recibir mensaje del servidor sobre el usuario mandado anteriormente
+                    ObjectInputStream entrada = new ObjectInputStream(socket.getInputStream());
+                    Usuario usuarioBusqueda = (Usuario) entrada.readObject();
+                    // Solo si tiene contenido (si se ha encontrado en la BD) se asignará a la variable global
+                    if (usuarioBusqueda != null) {
+                        usuarioActivo = usuarioBusqueda;
+                        logueado = true;
+                    }
+
                     break;
 
                 case "3":
@@ -123,6 +141,14 @@ public class Cliente {
                          */
 
                         // todo : pedir datos de la puja y mandar CIFRADOS Y CON FIRMA al servidor / hilo...
+
+                        // Pedir datos de la puja
+                        System.out.println("Ingresa el ID del artículo al que quieres pujar:");
+                        int idArticulo = sc.nextInt();
+                        System.out.println("Ingresa el importe de ese artículo:");
+                        float importePuja = sc.nextFloat();
+
+                        // todo : en el servidor habrá que validar para ver si cumplen patrones
                     }
 
                     break;
@@ -130,6 +156,7 @@ public class Cliente {
                 case "5":
                     // Solo los usuarios logueados podrán acceder a esta opción
                     usuarioActivo = null;
+                    logueado = false;
                     break;
 
                 case "6":
@@ -144,7 +171,8 @@ public class Cliente {
         while (!opcionMenu.equals("6"));
 
 
-        // Crear objeto con los 2 primeros valores
+// ------------------------------------------------------------------------------- (apuntes de otros ejs)
+        /*// Crear objeto con los 2 primeros valores
         Multiplicacion multiplicacion = new Multiplicacion();
         multiplicacion.setParametro1(parametro1);
         multiplicacion.setParametro2(parametro2);
@@ -161,7 +189,7 @@ public class Cliente {
         System.out.println("Objeto recibido del servidor:" +
                 "\nparametro1 = " + multiplicacionUpdate.getParametro1() +
                 "\nparametro1 = " + multiplicacionUpdate.getParametro2() +
-                "\nresultado = " + multiplicacionUpdate.getResultado());
+                "\nresultado = " + multiplicacionUpdate.getResultado());*/
 
         // TODO : Cerrar todo lo abierto
         socket.close();

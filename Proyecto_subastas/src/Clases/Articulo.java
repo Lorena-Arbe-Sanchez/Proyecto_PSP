@@ -6,15 +6,17 @@ public class Articulo implements Serializable {
 
     private int id;
     private String nombre;
-    private float precioActual; // TODO : Para utilizarlo habrá que poner "f" al final de los números
+    private String descripcion;
+    private float precioActual;
     private Usuario mejorPostor;
 
     public Articulo() {
     }
 
-    public Articulo(int id, String nombre, float precioActual, Usuario mejorPostor) {
+    public Articulo(int id, String nombre, String descripcion, float precioActual, Usuario mejorPostor) {
         this.id = id;
         this.nombre = nombre;
+        this.descripcion = descripcion;
         this.precioActual = precioActual;
         this.mejorPostor = mejorPostor;
     }
@@ -33,6 +35,14 @@ public class Articulo implements Serializable {
 
     public void setNombre(String nombre) {
         this.nombre = nombre;
+    }
+
+    public String getDescripcion() {
+        return descripcion;
+    }
+
+    public void setDescripcion(String descripcion) {
+        this.descripcion = descripcion;
     }
 
     public float getPrecioActual() {
