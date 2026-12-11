@@ -88,7 +88,7 @@ public class Cliente {
                 case "2":
                     System.out.println("Autenticarse");
                     // todo : habrá que pedir el username y contraseña, y comprobar con lo del servidor + luego signar a "usuarioActivo"
-
+                    // todo : 11/12/2026
                     break;
 
                 case "3":

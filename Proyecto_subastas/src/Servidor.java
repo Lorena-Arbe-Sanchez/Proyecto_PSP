@@ -1,3 +1,4 @@
+import Clases.Articulo;
 import Clases.Usuario;
 
 import javax.swing.*;
@@ -6,12 +7,31 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 
 // Abrirá el servidor y aceptará conexiones.
 
 public class Servidor {
 
     static void main(String[] args) throws IOException, ClassNotFoundException {
+
+        // Crear Base de Datos local
+
+        // todo : guardar usuarios, articulos y pujas (11/12/2026)
+
+        // ArrayList para guardar los usuarios
+        ArrayList<Usuario> listaUsuarios = new ArrayList<>();
+        listaUsuarios.add(new Usuario("", "", "", 20, "", "Usuario1", "Usuario1+"));
+        listaUsuarios.add(new Usuario("", "", "", 20, "", "Usuario2", "Usuario2+"));
+        listaUsuarios.add(new Usuario("", "", "", 20, "", "Usuario3", "Usuario3+"));
+
+        // ArrayList para guardar el listado de artículos en subasta
+        ArrayList<Articulo> listaArticulos = new ArrayList<>();
+        listaArticulos.add(new Articulo(1, "", 1f, listaUsuarios.get(0)));
+        // todo : hacer 10 (11/12/2026)
+
 
         int puerto = 6000;
 
@@ -37,7 +57,8 @@ public class Servidor {
             System.out.println(mensajeError);
         } else {
             // Continuar con el programa
-            // todo : guardar los usuarios en Map de clave-valor y subastas en ArrayList
+            listaUsuarios.add(usuario);
+            // todo : ¿algo más? (11/12/2026)
         }
 
 
