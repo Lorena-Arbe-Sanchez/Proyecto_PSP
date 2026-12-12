@@ -24,7 +24,7 @@ public class Cliente {
         BufferedReader teclado = new BufferedReader(new InputStreamReader(System.in));
 
         ObjectOutputStream salida = new ObjectOutputStream(socket.getOutputStream());
-//        salida.flush(); // todo ???
+//        salida.flush(); // todo : mirar si aparece en teoría (y si no; intentar no ponerlo y buscarle sustitutos de cosas aprendidas)
         ObjectInputStream entrada = new ObjectInputStream(socket.getInputStream());
 
         String opcionMenu;
@@ -34,7 +34,7 @@ public class Cliente {
             // Si no hay una sesión iniciada se mostrará un menú reducido
             if (usuarioActivo == null) {
                 System.out.println("""
-                        Posibles acciones a realizar:
+                        \nPosibles acciones a realizar:
                         1. Dar de alta un usuario
                         2. Autenticarse
                         6. Salir
@@ -42,7 +42,7 @@ public class Cliente {
                         Elige una opción del menú:""");
             } else {
                 System.out.println("""
-                        Posibles acciones a realizar:
+                        \nPosibles acciones a realizar:
                         1. Dar de alta un usuario
                         2. Autenticarse
                         3. Ver catálogo de subastas
@@ -64,18 +64,24 @@ public class Cliente {
                     // TODO : Cuando funcione, hacer que vaya validando según se teclean los datos, para poder hacer bucle de volver a pedirlos
 
                     // Pedir los datos
-                    System.out.println("Ingresa tu nombre:");
+                    System.out.println("\nIngresa tu nombre:");
                     String nombre = sc.nextLine();
+
                     System.out.println("Ingresa tu primer apellido:");
                     String apellido1 = sc.nextLine();
+
                     System.out.println("Ingresa tu segundo apellido:");
                     String apellido2 = sc.nextLine();
+
                     System.out.println("Ingresa tu edad:");
                     int edad = Integer.parseInt(sc.nextLine());
+
                     System.out.println("Ingresa tu email:");
                     String email = sc.nextLine();
+
                     System.out.println("Ingresa tu nombre de usuario:");
                     String username = sc.nextLine();
+
                     System.out.println("Ingresa tu contraseña:");
                     String contrasena = sc.nextLine();
 
@@ -84,26 +90,43 @@ public class Cliente {
 
                     // Enviarlo cifrado (principalmente la contraseña) al servidor
                     // TODO : Antes de enviarlo hay que cifrarlo
+
+                    // Enviar petición de registro
+                    salida.writeObject("REGISTRO");
                     salida.writeObject(usuario);
+//                    salida.flush();
+
+                    // Recibir resultado
+                    String mensajeRegistro = (String) entrada.readObject();
+                    System.out.println(mensajeRegistro);
 
                     break;
                 case "2":
                     // Habrá que pedir el username y contraseña, y comprobar con lo del servidor
 
-                    System.out.println("Ingresa tu nombre de usuario:");
+                    System.out.println("\nIngresa tu nombre de usuario:");
                     String user = sc.nextLine();
                     System.out.println("Ingresa tu contraseña:");
                     String password = sc.nextLine();
 
+                    // Enviar petición de login
+                    salida.writeObject("LOGIN");
+
                     // Mandar al servidor para buscarlo y si existe, devolver el objeto
                     salida.writeObject(user);
                     salida.writeObject(password);
+//                    salida.flush();
 
                     // Recibir mensaje del servidor sobre el usuario mandado anteriormente
                     Usuario usuarioBusqueda = (Usuario) entrada.readObject();
+
                     // Solo si tiene contenido (si se ha encontrado en la BD) se asignará a la variable global
                     if (usuarioBusqueda != null) {
                         usuarioActivo = usuarioBusqueda;
+                        System.out.println("\nSesión iniciada correctamente. ¡Bienvenid@, " +
+                                usuarioActivo.getNombre() + "!");
+                    } else {
+                        System.out.println("\nUsuario o contraseña incorrectos.");
                     }
 
                     break;
@@ -111,9 +134,8 @@ public class Cliente {
                 case "3":
                     // Solo los usuarios logueados podrán acceder a esta opción
                     if (usuarioActivo == null) {
-                        System.out.println("Se debe estar logueado para acceder a esta opción.");
+                        System.out.println("\nSe debe estar logueado para acceder a esta opción.");
                     } else {
-                        // todo : mandar al servidor q esta ha sido la opción elegida (para que se manden y reciban aquí los artículos)
                         /*
                         Artículos en subasta:
                         - 1, nombre, precio, mejor postor
@@ -121,7 +143,10 @@ public class Cliente {
                         - 3, nombre, precio, mejor postor
                          */
 
-                        String listadoSubastas = "";
+                        salida.writeObject("CATALOGO");
+//                        salida.flush();
+
+                        String listadoSubastas = (String) entrada.readObject();
 
                         System.out.println(listadoSubastas);
                     }
@@ -131,7 +156,7 @@ public class Cliente {
                 case "4":
                     // Solo los usuarios logueados podrán acceder a esta opción
                     if (usuarioActivo == null) {
-                        System.out.println("Se debe estar logueado para acceder a esta opción.");
+                        System.out.println("\nSe debe estar logueado para acceder a esta opción.");
                     } else {
                         /*
                         Introducir: id artículo
@@ -155,20 +180,32 @@ public class Cliente {
                 case "5":
                     // Solo los usuarios logueados podrán acceder a esta opción
                     if (usuarioActivo == null) {
-                        System.out.println("Se debe estar logueado para acceder a esta opción.");
+                        System.out.println("\nSe debe estar logueado para acceder a esta opción.");
                     } else {
+                        salida.writeObject("LOGOUT");
+//                        salida.flush();
+
+                        String mensajeLogout = (String) entrada.readObject();
+                        System.out.println(mensajeLogout);
+
                         usuarioActivo = null;
-                        System.out.println("La sesión ha sido cerrada.");
                     }
 
                     break;
 
                 case "6":
+                    salida.writeObject("SALIR");
+//                    salida.flush();
+
+                    String mensajeSalir = (String) entrada.readObject();
+                    System.out.println(mensajeSalir);
+
                     System.out.println("Agur.");
+
                     break;
 
                 default:
-                    System.out.println("Opción no válida.");
+                    System.out.println("\nOpción no válida.");
             }
 
         }

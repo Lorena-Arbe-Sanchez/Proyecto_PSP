@@ -88,7 +88,7 @@ public class Servidor {
             hilo.start();
         }
 
-        // Crearlo ya que hay que declararlo antes que el input (aunque lo utilizaremos después)
+        /*// Crearlo ya que hay que declararlo antes que el input (aunque lo utilizaremos después)
         ObjectOutputStream salida = new ObjectOutputStream(socket.getOutputStream());
 
         System.out.println("Servidor TCP multicliente escuchando en el puerto " + puerto);
@@ -130,7 +130,7 @@ public class Servidor {
             }
         }
         // Enviar objeto al cliente
-        salida.writeObject(usuarioBusqueda);
+        salida.writeObject(usuarioBusqueda);*/
 
 
 // ------------------------------------------------------------------------------- (apuntes de otros ejs)
