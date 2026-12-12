@@ -9,11 +9,9 @@ import java.util.Scanner;
 
 public class Cliente {
 
-    // TODO : Con usar "usuarioActivo" se podría quitar "logueado", no?
-    private static boolean logueado = false;
     private static Usuario usuarioActivo = null;
 
-    static void main(String[] args) throws IOException, ClassNotFoundException {
+    public static void main(String[] args) throws IOException, ClassNotFoundException {
 
         Scanner sc = new Scanner(System.in);
 
@@ -25,11 +23,16 @@ public class Cliente {
         // Para leer por teclado
         BufferedReader teclado = new BufferedReader(new InputStreamReader(System.in));
 
+        ObjectOutputStream salida = new ObjectOutputStream(socket.getOutputStream());
+//        salida.flush(); // todo ???
+        ObjectInputStream entrada = new ObjectInputStream(socket.getInputStream());
+
         String opcionMenu;
 
         do {
 
-            if (!logueado) {
+            // Si no hay una sesión iniciada se mostrará un menú reducido
+            if (usuarioActivo == null) {
                 System.out.println("""
                         Posibles acciones a realizar:
                         1. Dar de alta un usuario
@@ -68,7 +71,7 @@ public class Cliente {
                     System.out.println("Ingresa tu segundo apellido:");
                     String apellido2 = sc.nextLine();
                     System.out.println("Ingresa tu edad:");
-                    int edad = sc.nextInt();
+                    int edad = Integer.parseInt(sc.nextLine());
                     System.out.println("Ingresa tu email:");
                     String email = sc.nextLine();
                     System.out.println("Ingresa tu nombre de usuario:");
@@ -81,7 +84,6 @@ public class Cliente {
 
                     // Enviarlo cifrado (principalmente la contraseña) al servidor
                     // TODO : Antes de enviarlo hay que cifrarlo
-                    ObjectOutputStream salida = new ObjectOutputStream(socket.getOutputStream());
                     salida.writeObject(usuario);
 
                     break;
@@ -94,24 +96,21 @@ public class Cliente {
                     String password = sc.nextLine();
 
                     // Mandar al servidor para buscarlo y si existe, devolver el objeto
-                    ObjectOutputStream salida2 = new ObjectOutputStream(socket.getOutputStream());
-                    salida2.writeObject(user);
-                    salida2.writeObject(password);
+                    salida.writeObject(user);
+                    salida.writeObject(password);
 
                     // Recibir mensaje del servidor sobre el usuario mandado anteriormente
-                    ObjectInputStream entrada = new ObjectInputStream(socket.getInputStream());
                     Usuario usuarioBusqueda = (Usuario) entrada.readObject();
                     // Solo si tiene contenido (si se ha encontrado en la BD) se asignará a la variable global
                     if (usuarioBusqueda != null) {
                         usuarioActivo = usuarioBusqueda;
-                        logueado = true;
                     }
 
                     break;
 
                 case "3":
                     // Solo los usuarios logueados podrán acceder a esta opción
-                    if (!logueado) {
+                    if (usuarioActivo == null) {
                         System.out.println("Se debe estar logueado para acceder a esta opción.");
                     } else {
                         // todo : mandar al servidor q esta ha sido la opción elegida (para que se manden y reciban aquí los artículos)
@@ -131,7 +130,7 @@ public class Cliente {
 
                 case "4":
                     // Solo los usuarios logueados podrán acceder a esta opción
-                    if (!logueado) {
+                    if (usuarioActivo == null) {
                         System.out.println("Se debe estar logueado para acceder a esta opción.");
                     } else {
                         /*
@@ -144,7 +143,7 @@ public class Cliente {
 
                         // Pedir datos de la puja
                         System.out.println("Ingresa el ID del artículo al que quieres pujar:");
-                        int idArticulo = sc.nextInt();
+                        int idArticulo = Integer.parseInt(sc.nextLine());
                         System.out.println("Ingresa el importe de ese artículo:");
                         float importePuja = sc.nextFloat();
 
@@ -155,8 +154,13 @@ public class Cliente {
 
                 case "5":
                     // Solo los usuarios logueados podrán acceder a esta opción
-                    usuarioActivo = null;
-                    logueado = false;
+                    if (usuarioActivo == null) {
+                        System.out.println("Se debe estar logueado para acceder a esta opción.");
+                    } else {
+                        usuarioActivo = null;
+                        System.out.println("La sesión ha sido cerrada.");
+                    }
+
                     break;
 
                 case "6":

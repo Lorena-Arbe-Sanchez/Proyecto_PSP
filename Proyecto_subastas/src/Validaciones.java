@@ -6,6 +6,10 @@ public class Validaciones {
 
     public static String validarUsuario(Usuario usuario) {
 
+        if (usuario == null) {
+            return "El usuario no puede ser nulo.\n";
+        }
+
         String cadenaMensajeError = "";
 
         cadenaMensajeError = validarTexto(usuario.getNombre(), "nombre", cadenaMensajeError);

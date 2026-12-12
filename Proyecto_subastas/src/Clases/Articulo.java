@@ -8,17 +8,17 @@ public class Articulo implements Serializable {
     private String nombre;
     private String descripcion;
     private float precioActual;
-    private Usuario mejorPostor;
+    private int idMejorPostor;
 
     public Articulo() {
     }
 
-    public Articulo(int id, String nombre, String descripcion, float precioActual, Usuario mejorPostor) {
+    public Articulo(int id, String nombre, String descripcion, float precioActual, int idMejorPostor) {
         this.id = id;
         this.nombre = nombre;
         this.descripcion = descripcion;
         this.precioActual = precioActual;
-        this.mejorPostor = mejorPostor;
+        this.idMejorPostor = idMejorPostor;
     }
 
     public int getId() {
@@ -53,11 +53,11 @@ public class Articulo implements Serializable {
         this.precioActual = precioActual;
     }
 
-    public Usuario getMejorPostor() {
-        return mejorPostor;
+    public int getIdMejorPostor() {
+        return idMejorPostor;
     }
 
-    public void setMejorPostor(Usuario mejorPostor) {
-        this.mejorPostor = mejorPostor;
+    public void setIdMejorPostor(int idMejorPostor) {
+        this.idMejorPostor = idMejorPostor;
     }
 }

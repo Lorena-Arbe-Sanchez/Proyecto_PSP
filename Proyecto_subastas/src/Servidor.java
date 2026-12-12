@@ -16,7 +16,7 @@ import java.util.GregorianCalendar;
 
 public class Servidor {
 
-    static void main(String[] args) throws IOException, ClassNotFoundException {
+    public static void main(String[] args) throws IOException, ClassNotFoundException {
 
         // Crear Base de Datos local
 
@@ -30,16 +30,17 @@ public class Servidor {
         // ArrayList para guardar el listado de artículos en subasta
         ArrayList<Articulo> listaArticulos = new ArrayList<>();
 
-        listaArticulos.add(new Articulo(0, "Auriculares inalámbricos", "Auriculares Bluetooth con cancelación de ruido y estuche de carga.", 18f, listaUsuarios.get(2)));
-        listaArticulos.add(new Articulo(1, "Reloj inteligente", "Smartwatch con monitorización de actividad física, notificaciones y pantalla táctil.", 30f, listaUsuarios.get(1)));
-        listaArticulos.add(new Articulo(2, "Cámara instantánea", "Cámara fotográfica instantánea en buen estado, con flash integrado.", 45f, null));
-        listaArticulos.add(new Articulo(3, "Teclado mecánico", "Teclado mecánico gaming con iluminación RGB y conexión USB.", 40f, listaUsuarios.get(0)));
-        listaArticulos.add(new Articulo(4, "Consola retro", "Consola de videojuegos clásica con varios juegos incluidos.", 60f, listaUsuarios.get(2)));
-        listaArticulos.add(new Articulo(5, "Altavoz Bluetooth", "Altavoz portátil inalámbrico con batería recargable y sonido estéreo.", 22f, null));
-        listaArticulos.add(new Articulo(6, "Tablet", "Tablet de 10 pulgadas con pantalla táctil y conexión Wi-Fi.", 35f, listaUsuarios.get(2)));
-        listaArticulos.add(new Articulo(7, "Monitor", "Monitor LED de 24 pulgadas con resolución Full HD.", 120f, null));
-        listaArticulos.add(new Articulo(8, "Bicicleta", "Bicicleta de montaña con cuadro de aluminio y 21 velocidades.", 150f, null));
-        listaArticulos.add(new Articulo(9, "Silla gaming", "Silla ergonómica reclinable con reposabrazos ajustables.", 80f, null));
+        // Si todavía no hay ningún mejor postor, al ID del usuario se le asignará un "-1"
+        listaArticulos.add(new Articulo(0, "Auriculares inalámbricos", "Auriculares Bluetooth con cancelación de ruido y estuche de carga.", 18f, 2));
+        listaArticulos.add(new Articulo(1, "Reloj inteligente", "Smartwatch con monitorización de actividad física, notificaciones y pantalla táctil.", 30f, 1));
+        listaArticulos.add(new Articulo(2, "Cámara instantánea", "Cámara fotográfica instantánea en buen estado, con flash integrado.", 45f, -1));
+        listaArticulos.add(new Articulo(3, "Teclado mecánico", "Teclado mecánico gaming con iluminación RGB y conexión USB.", 40f, 0));
+        listaArticulos.add(new Articulo(4, "Consola retro", "Consola de videojuegos clásica con varios juegos incluidos.", 60f, 2));
+        listaArticulos.add(new Articulo(5, "Altavoz Bluetooth", "Altavoz portátil inalámbrico con batería recargable y sonido estéreo.", 22f, -1));
+        listaArticulos.add(new Articulo(6, "Tablet", "Tablet de 10 pulgadas con pantalla táctil y conexión Wi-Fi.", 35f, 2));
+        listaArticulos.add(new Articulo(7, "Monitor", "Monitor LED de 24 pulgadas con resolución Full HD.", 120f, -1));
+        listaArticulos.add(new Articulo(8, "Bicicleta", "Bicicleta de montaña con cuadro de aluminio y 21 velocidades.", 150f, -1));
+        listaArticulos.add(new Articulo(9, "Silla gaming", "Silla ergonómica reclinable con reposabrazos ajustables.", 80f, -1));
 
         // ArrayList para guardar las pujas
         ArrayList<Puja> listaPujas = new ArrayList<>();
@@ -73,7 +74,12 @@ public class Servidor {
 
         ServerSocket servidor = new ServerSocket(puerto);
 
-        Socket socket = servidor.accept();
+        while (true) {
+            Socket socket = servidor.accept();
+
+            HiloServidor hilo = new HiloServidor(socket, listaUsuarios, listaArticulos, listaPujas);
+            hilo.start();
+        }
 
         // Crearlo ya que hay que declararlo antes que el input (aunque lo utilizaremos después)
         ObjectOutputStream salida = new ObjectOutputStream(socket.getOutputStream());
@@ -84,8 +90,12 @@ public class Servidor {
         ObjectInputStream entrada = new ObjectInputStream(socket.getInputStream());
         Usuario usuario = (Usuario) entrada.readObject();
 
+        // todo : verificar q el nombre de usuario no existe ya
+
         // Validar los datos del usuario para poder continuar
         String mensajeError = Validaciones.validarUsuario(usuario);
+
+        // todo : tambn habría q validar si el username y email no existen ya
 
         // Si el mensaje de error tiene contenido, se mostrará el error
         // TODO : Hacer que lo muestre en bucle o como "throw Exception" o que lo mande de vuelta al cliente o algo
