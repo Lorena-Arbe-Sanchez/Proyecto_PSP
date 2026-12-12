@@ -145,7 +145,7 @@ public class Cliente {
                         System.out.println("Ingresa el ID del artículo al que quieres pujar:");
                         int idArticulo = Integer.parseInt(sc.nextLine());
                         System.out.println("Ingresa el importe de ese artículo:");
-                        float importePuja = sc.nextFloat();
+                        float importePuja = Float.parseFloat(sc.nextLine());
 
                         // todo : en el servidor habrá que validar para ver si cumplen patrones
                     }

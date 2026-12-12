@@ -72,11 +72,18 @@ public class Servidor {
 
         int puerto = 6000;
 
+        // Crear el servidor TCP
         ServerSocket servidor = new ServerSocket(puerto);
 
+        System.out.println("Servidor TCP multicliente escuchando en el puerto " + puerto);
+
+        // Aceptar conexiones continuamente
         while (true) {
             Socket socket = servidor.accept();
 
+            System.out.println("Cliente conectado desde " + socket.getInetAddress());
+
+            // Crear un hilo independiente para cada cliente
             HiloServidor hilo = new HiloServidor(socket, listaUsuarios, listaArticulos, listaPujas);
             hilo.start();
         }
@@ -142,7 +149,8 @@ public class Servidor {
 
         System.out.println("Objeto enviado al cliente.");*/
 
-        socket.close();
-        servidor.close();
+        // TODO : ¿Cerrar?
+        /*socket.close();
+        servidor.close();*/
     }
 }
