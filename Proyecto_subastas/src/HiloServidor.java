@@ -78,6 +78,7 @@ public class HiloServidor extends Thread {
                             if (mensajeError.isBlank()) {
                                 salida.writeObject("\nUsuario registrado correctamente.");
                             } else {
+                                // Si el mensaje de error tiene contenido, se enviará al cliente para mostrarlo
                                 salida.writeObject(mensajeError);
                             }
 
@@ -95,6 +96,7 @@ public class HiloServidor extends Thread {
                             Usuario usuarioBusqueda = null;
 
                             synchronized (listaUsuarios) {
+                                // Buscar las credenciales en el Arraylist
                                 for (int i = 0; i < listaUsuarios.size(); i++) {
 
                                     Usuario usuarioExistente = listaUsuarios.get(i);

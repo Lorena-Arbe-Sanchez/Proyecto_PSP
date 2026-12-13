@@ -23,6 +23,7 @@ public class Cliente {
         // Para leer por teclado
         BufferedReader teclado = new BufferedReader(new InputStreamReader(System.in));
 
+        // Crear el "ObjectOutputStream" ya que hay que declararlo antes que el "ObjectInputStream"
         ObjectOutputStream salida = new ObjectOutputStream(socket.getOutputStream());
 //        salida.flush(); // todo : mirar si aparece en teoría (y si no; intentar no ponerlo y buscarle sustitutos de cosas aprendidas)
         ObjectInputStream entrada = new ObjectInputStream(socket.getInputStream());
@@ -62,6 +63,7 @@ public class Cliente {
                     // Habrá que pedir los datos, crear el objeto, enviarlo cifrado al servidor y validarlo allí
 
                     // TODO : Cuando funcione, hacer que vaya validando según se teclean los datos, para poder hacer bucle de volver a pedirlos
+                    // TODO : Hacer que lo muestre en bucle o como "throw Exception" o algo
 
                     // Pedir los datos
                     System.out.println("\nIngresa tu nombre:");
@@ -221,27 +223,6 @@ public class Cliente {
 
         }
         while (!opcionMenu.equals("6"));
-
-
-// ------------------------------------------------------------------------------- (apuntes de otros ejs)
-        /*// Crear objeto con los 2 primeros valores
-        Multiplicacion multiplicacion = new Multiplicacion();
-        multiplicacion.setParametro1(parametro1);
-        multiplicacion.setParametro2(parametro2);
-
-        // Enviar objeto al servidor
-        ObjectOutputStream salida = new ObjectOutputStream(socket.getOutputStream());
-        salida.writeObject(multiplicacion);
-        System.out.println("Objeto enviado al servidor: Datos{parametro1=" + multiplicacion.getParametro1() +
-                ", parametro2=" + multiplicacion.getParametro2() + ", resultado=" + multiplicacion.getResultado() + "}");
-
-        // Recibir objeto actualizado del cliente
-        ObjectInputStream entrada = new ObjectInputStream(socket.getInputStream());
-        Multiplicacion multiplicacionUpdate = (Multiplicacion) entrada.readObject();
-        System.out.println("Objeto recibido del servidor:" +
-                "\nparametro1 = " + multiplicacionUpdate.getParametro1() +
-                "\nparametro1 = " + multiplicacionUpdate.getParametro2() +
-                "\nresultado = " + multiplicacionUpdate.getResultado());*/
 
         // TODO : Cerrar todo lo abierto
         socket.close();

@@ -4,8 +4,6 @@ import Clases.Usuario;
 
 import javax.swing.*;
 import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.ArrayList;
@@ -16,7 +14,7 @@ import java.util.GregorianCalendar;
 
 public class Servidor {
 
-    public static void main(String[] args) throws IOException, ClassNotFoundException {
+    public static void main(String[] args) throws IOException {
 
         // Crear Base de Datos local
 
@@ -87,67 +85,6 @@ public class Servidor {
             HiloServidor hilo = new HiloServidor(socket, listaUsuarios, listaArticulos, listaPujas);
             hilo.start();
         }
-
-        /*// Crearlo ya que hay que declararlo antes que el input (aunque lo utilizaremos después)
-        ObjectOutputStream salida = new ObjectOutputStream(socket.getOutputStream());
-
-        System.out.println("Servidor TCP multicliente escuchando en el puerto " + puerto);
-
-        // Recibir objeto desde el cliente
-        ObjectInputStream entrada = new ObjectInputStream(socket.getInputStream());
-        Usuario usuario = (Usuario) entrada.readObject();
-
-        // todo : verificar q el nombre de usuario no existe ya
-
-        // Validar los datos del usuario para poder continuar
-        String mensajeError = Validaciones.validarUsuario(usuario);
-
-        // todo : tambn habría q validar si el username y email no existen ya
-
-        // Si el mensaje de error tiene contenido, se mostrará el error
-        // TODO : Hacer que lo muestre en bucle o como "throw Exception" o que lo mande de vuelta al cliente o algo
-        if (!mensajeError.isBlank()) {
-            // todo : el mensaje habría q mandarlo de vuelta al cliente para mostrarlo allí
-            System.out.println(mensajeError);
-        } else {
-            // Continuar con el programa: guardar el usuario
-            listaUsuarios.add(usuario);
-        }
-
-        // todo : revisar si esto está bien
-        // Recibir las credenciales de la opción 2 del menú (loguearse)
-        String user = entrada.readLine();
-        String password = entrada.readLine();
-        // todo : primero hay que validar las credenciales para ver si cumplen los patrones
-        // Buscar credenciales en el Arraylist
-        Usuario usuarioBusqueda = null;
-        boolean encontrado = false;
-        for (int i = 0; i < listaUsuarios.size() && !encontrado; i++) {
-            if (listaUsuarios.get(i).getUsuario().equals(user) &&
-                    listaUsuarios.get(i).getContrasena().equals(password)) {
-                usuarioBusqueda = listaUsuarios.get(i);
-                encontrado = true;
-            }
-        }
-        // Enviar objeto al cliente
-        salida.writeObject(usuarioBusqueda);*/
-
-
-// ------------------------------------------------------------------------------- (apuntes de otros ejs)
-        /*System.out.println("Cliente conectado desde " + socket.getInetAddress());
-
-        System.out.println("Objeto recibido: parametro1=" + multiplicacion.getParametro1() +
-                ", parametro2=" + multiplicacion.getParametro2());
-
-        // Calcular resultado para poder mostrarlo y actualizar objeto
-        int resultado = multiplicacion.getParametro1() * multiplicacion.getParametro2();
-        System.out.println("Resultado calculado: " + resultado);
-        multiplicacion.setResultado(resultado);
-
-        // Enviar objeto actualizado al cliente
-        salida.writeObject(multiplicacion);
-
-        System.out.println("Objeto enviado al cliente.");*/
 
         // TODO : ¿Cerrar?
         /*socket.close();
