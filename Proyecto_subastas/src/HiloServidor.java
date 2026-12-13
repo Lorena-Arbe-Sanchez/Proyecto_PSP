@@ -20,6 +20,9 @@ public class HiloServidor extends Thread {
     // Usuario que ha iniciado sesión en esta conexión
 //    private Usuario usuarioActivo = null;
 
+    // El valor "-1" significa que no hay ningún usuario conectado
+    private int idUsuarioActivo = -1;
+
     public HiloServidor(Socket socket, ArrayList<Usuario> listaUsuarios,
                         ArrayList<Articulo> listaArticulos, ArrayList<Puja> listaPujas) {
         this.socket = socket;
@@ -34,7 +37,7 @@ public class HiloServidor extends Thread {
 
         try (ObjectOutputStream salida = new ObjectOutputStream(socket.getOutputStream())) {
 
-            salida.flush();
+//            salida.flush();
 
             try (ObjectInputStream entrada = new ObjectInputStream(socket.getInputStream())) {
 
@@ -78,7 +81,7 @@ public class HiloServidor extends Thread {
                                 salida.writeObject(mensajeError);
                             }
 
-                            salida.flush();
+//                            salida.flush();
 
                             break;
 
@@ -92,7 +95,9 @@ public class HiloServidor extends Thread {
                             Usuario usuarioBusqueda = null;
 
                             synchronized (listaUsuarios) {
-                                for (Usuario usuarioExistente : listaUsuarios) {
+                                for (int i = 0; i < listaUsuarios.size(); i++) {
+
+                                    Usuario usuarioExistente = listaUsuarios.get(i);
 
                                     if (usuarioExistente.getUsuario().equals(username) &&
                                             usuarioExistente.getContrasena().equals(password)) {
@@ -109,13 +114,15 @@ public class HiloServidor extends Thread {
                                         );
 
 //                                        usuarioActivo = usuarioBusqueda;
+                                        idUsuarioActivo = i;
+
                                         break;
                                     }
                                 }
                             }
 
                             salida.writeObject(usuarioBusqueda);
-                            salida.flush();
+//                            salida.flush();
 
                             break;
 
@@ -160,23 +167,115 @@ public class HiloServidor extends Thread {
                             salida.writeObject(listado.toString());
                             /*}*/
 
-                            salida.flush();
+//                            salida.flush();
+
+                            break;
+
+                        case "PUJAR":
+
+                            /*
+                            Se recibirán los datos, se validarán (que sean positivo y existente),
+                            se asignará el estado, se creará la puja y se mandará la respuesta.
+                             */
+
+                            // Recibir los datos de la puja
+                            int idArticulo = (int) entrada.readObject();
+                            float importe = (float) entrada.readObject();
+
+                            /*// Comprobar que hay una sesión iniciada
+                            if (usuarioActivo == null) {
+                                salida.writeObject("Debes iniciar sesión para realizar una puja.");
+//                                salida.flush();
+                                break;
+                            }*/
+
+                            // Comprobar que el importe es válido
+                            if (!Float.isFinite(importe) || importe <= 0) {
+                                salida.writeObject("El importe de la puja debe ser un número positivo.");
+//                                salida.flush();
+                                break;
+                            }
+
+                            // Buscar el artículo
+                            Articulo articuloBusqueda = null;
+
+                            for (Articulo articulo : listaArticulos) {
+                                if (articulo.getId() == idArticulo) {
+                                    articuloBusqueda = articulo;
+                                    break;
+                                }
+                            }
+
+                            if (articuloBusqueda == null) {
+                                salida.writeObject("\nNo existe ningún artículo con ese ID.");
+//                                salida.flush();
+                                break;
+                            }
+
+                            // Comprobar si la puja supera el precio actual
+                            Puja.Estado estadoPuja;
+
+                            if (importe > articuloBusqueda.getPrecioActual()) {
+
+                                // Actualizar el artículo
+                                articuloBusqueda.setPrecioActual(importe);
+                                articuloBusqueda.setIdMejorPostor(idUsuarioActivo);
+
+                                estadoPuja = Puja.Estado.ACEPTADA;
+
+                            } else {
+                                estadoPuja = Puja.Estado.SUPERADA;
+                            }
+
+                            // Generar un ID para la nueva puja
+                            int idPuja = 0;
+
+                            // Obtener el último ID y sumarle 1 unidad
+                            for (Puja puja : listaPujas) {
+                                if (puja.getId() >= idPuja) {
+                                    idPuja = puja.getId() + 1;
+                                }
+                            }
+
+                            // Crear y guardar la puja
+                            Puja nuevaPuja = new Puja(
+                                    idPuja,
+                                    idArticulo,
+                                    idUsuarioActivo,
+                                    importe,
+                                    new java.util.Date(),
+                                    estadoPuja
+                            );
+
+                            listaPujas.add(nuevaPuja);
+
+                            // Devolver el resultado
+                            if (estadoPuja == Puja.Estado.ACEPTADA) {
+                                salida.writeObject("¡Puja aceptada! Ahora eres el mejor postor del artículo " + idArticulo +
+                                        ". Nuevo precio: " + importe + " €.");
+                            } else {
+                                salida.writeObject("Puja superada. El precio actual del artículo es " +
+                                        articuloBusqueda.getPrecioActual() + " €.");
+                            }
+
+//                            salida.flush();
 
                             break;
 
                         case "LOGOUT":
 
 //                            usuarioActivo = null;
+                            idUsuarioActivo = -1;
 
                             salida.writeObject("\nLa sesión ha sido cerrada.");
-                            salida.flush();
+//                            salida.flush();
 
                             break;
 
                         case "SALIR":
 
                             salida.writeObject("\nConexión cerrada.");
-                            salida.flush();
+//                            salida.flush();
 
                             continuar = false;
 
@@ -185,7 +284,7 @@ public class HiloServidor extends Thread {
                         default:
 
                             salida.writeObject("Operación no reconocida.");
-                            salida.flush();
+//                            salida.flush();
 
                             break;
                     }

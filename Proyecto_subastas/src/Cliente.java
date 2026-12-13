@@ -46,7 +46,7 @@ public class Cliente {
                         1. Dar de alta un usuario
                         2. Autenticarse
                         3. Ver catálogo de subastas
-                        4. Realizar una puja (que se firmará digitalmente)
+                        4. Realizar una puja
                         5. Cerrar sesión
                         6. Salir
                         
@@ -165,14 +165,25 @@ public class Cliente {
                          */
 
                         // todo : pedir datos de la puja y mandar CIFRADOS Y CON FIRMA al servidor / hilo...
+                        // todo : 4. Realizar una puja (que se firmará digitalmente)
 
-                        // Pedir datos de la puja
-                        System.out.println("Ingresa el ID del artículo al que quieres pujar:");
+                        // Pedir los datos de la puja
+                        System.out.println("\nIngresa el ID del artículo al que quieres pujar:");
                         int idArticulo = Integer.parseInt(sc.nextLine());
-                        System.out.println("Ingresa el importe de ese artículo:");
+
+                        System.out.println("Ingresa el importe de la puja:");
                         float importePuja = Float.parseFloat(sc.nextLine());
 
-                        // todo : en el servidor habrá que validar para ver si cumplen patrones
+                        // Enviar la petición al servidor
+                        salida.writeObject("PUJAR");
+                        salida.writeObject(idArticulo);
+                        salida.writeObject(importePuja);
+//                        salida.flush();
+
+                        // Recibir el resultado
+                        String resultadoPuja = (String) entrada.readObject();
+
+                        System.out.println(resultadoPuja);
                     }
 
                     break;
