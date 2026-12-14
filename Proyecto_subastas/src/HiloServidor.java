@@ -10,6 +10,9 @@ import java.security.GeneralSecurityException;
 import java.security.PublicKey;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.UUID;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 // Gestionará las peticiones de un cliente conectado.
 
@@ -19,6 +22,7 @@ public class HiloServidor extends Thread {
     private ArrayList<Usuario> listaUsuarios;
     private ArrayList<Articulo> listaArticulos;
     private ArrayList<Puja> listaPujas;
+    private Logger logger;
 
     // Usuario que ha iniciado sesión en esta conexión
     // El valor "-1" significa que no hay ningún usuario conectado
@@ -27,11 +31,13 @@ public class HiloServidor extends Thread {
     private PublicKey clavePublicaActiva = null;
 
     public HiloServidor(Socket socket, ArrayList<Usuario> listaUsuarios,
-                        ArrayList<Articulo> listaArticulos, ArrayList<Puja> listaPujas) {
+                        ArrayList<Articulo> listaArticulos,
+                        ArrayList<Puja> listaPujas, Logger logger) {
         this.socket = socket;
         this.listaUsuarios = listaUsuarios;
         this.listaArticulos = listaArticulos;
         this.listaPujas = listaPujas;
+        this.logger = logger;
     }
 
     // Aquí se gestionará la comunicación con el cliente.
@@ -222,19 +228,18 @@ public class HiloServidor extends Thread {
                         case "PUJAR":
 
                             /*
-                            Se recibirán los datos, se validarán (que sean positivo y existente),
+                            Se recibirán los datos, se validarán (que sean positivos y existentes),
+                            se generará el identificador de transacción, se verificará la firma,
                             se asignará el estado, se creará la puja y se mandará la respuesta.
-                             */
+                            */
 
                             // Recibir los datos de la puja
                             int idArticulo = (int) entrada.readObject();
                             float importe = (float) entrada.readObject();
-                            String idTransaccion = (String) entrada.readObject();
-                            String firmaDigital = (String) entrada.readObject();
 
                             // Comprobar que hay una sesión iniciada
                             if (idUsuarioActivo == -1 || clavePublicaActiva == null) {
-                                salida.writeObject("Debes iniciar sesión para realizar una puja.");
+                                salida.writeObject(null);
                                 salida.flush();
                                 break;
                             }
@@ -245,6 +250,16 @@ public class HiloServidor extends Thread {
                             synchronized (listaUsuarios) {
                                 nombreUsuario = listaUsuarios.get(idUsuarioActivo).getUsuario();
                             }
+
+                            // Generar un identificador único para la transacción
+                            String idTransaccion = UUID.randomUUID().toString();
+
+                            // Enviar el identificador al cliente
+                            salida.writeObject(idTransaccion);
+                            salida.flush();
+
+                            // Recibir la firma digital del cliente
+                            String firmaDigital = (String) entrada.readObject();
 
                             // Reconstruir los datos firmados
                             String datos = idTransaccion + "|"
@@ -293,6 +308,10 @@ public class HiloServidor extends Thread {
 
                                 listaPujas.add(nuevaPuja);
 
+                                logger.log(Level.WARNING,
+                                        "Transacción {0} | Usuario: {1} | Artículo: {2} | Importe: {3} | Estado: RECHAZADA | Motivo: firma digital no válida",
+                                        new Object[]{idTransaccion, nombreUsuario, idArticulo, importe});
+
                                 salida.writeObject("Puja rechazada: la firma digital no es válida.");
                                 salida.flush();
                                 break;
@@ -311,6 +330,10 @@ public class HiloServidor extends Thread {
                             }
 
                             if (transaccionRepetida) {
+                                logger.log(Level.WARNING,
+                                        "Transacción {0} | Usuario: {1} | Artículo: {2} | Importe: {3} | Estado: RECHAZADA | Motivo: transacción repetida",
+                                        new Object[]{idTransaccion, nombreUsuario, idArticulo, importe});
+
                                 salida.writeObject("Puja no realizada: la transacción ya ha sido procesada.");
                                 salida.flush();
                                 break;
@@ -318,6 +341,10 @@ public class HiloServidor extends Thread {
 
                             // Comprobar que el importe es válido
                             if (!Float.isFinite(importe) || importe <= 0) {
+                                logger.log(Level.WARNING,
+                                        "Transacción {0} | Usuario: {1} | Artículo: {2} | Importe: {3} | Estado: RECHAZADA | Motivo: importe no válido",
+                                        new Object[]{idTransaccion, nombreUsuario, idArticulo, importe});
+
                                 salida.writeObject("El importe de la puja debe ser un número positivo.");
                                 salida.flush();
                                 break;
@@ -334,6 +361,10 @@ public class HiloServidor extends Thread {
                             }
 
                             if (articuloBusqueda == null) {
+                                logger.log(Level.WARNING,
+                                        "Transacción {0} | Usuario: {1} | Artículo: {2} | Importe: {3} | Estado: RECHAZADA | Motivo: artículo inexistente",
+                                        new Object[]{idTransaccion, nombreUsuario, idArticulo, importe});
+
                                 salida.writeObject("\nNo existe ningún artículo con ese ID.");
                                 salida.flush();
                                 break;
@@ -384,9 +415,17 @@ public class HiloServidor extends Thread {
 
                             // Devolver el resultado
                             if (estadoPuja == Puja.Estado.ACEPTADA) {
+                                logger.log(Level.INFO,
+                                        "Transacción {0} | Usuario: {1} | Artículo: {2} | Importe: {3} | Estado: ACEPTADA",
+                                        new Object[]{idTransaccion, nombreUsuario, idArticulo, importe});
+
                                 salida.writeObject("¡Puja aceptada! Ahora eres el mejor postor del artículo " + idArticulo +
                                         ". Nuevo precio: " + importe + " €.");
                             } else {
+                                logger.log(Level.INFO,
+                                        "Transacción {0} | Usuario: {1} | Artículo: {2} | Importe: {3} | Estado: SUPERADA",
+                                        new Object[]{idTransaccion, nombreUsuario, idArticulo, importe});
+
                                 salida.writeObject("\nPuja superada. El precio actual del artículo es " +
                                         articuloBusqueda.getPrecioActual() + " €.");
                             }

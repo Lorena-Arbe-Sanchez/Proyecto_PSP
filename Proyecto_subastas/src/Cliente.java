@@ -8,7 +8,6 @@ import java.security.GeneralSecurityException;
 import java.security.KeyPair;
 import java.security.PrivateKey;
 import java.util.Scanner;
-import java.util.UUID;
 
 // Gestionará la conexión con el servidor y las peticiones.
 
@@ -279,17 +278,8 @@ public class Cliente {
                     if (usuarioActivo == null) {
                         System.out.println("\nSe debe estar logueado para acceder a esta opción.");
                     } else {
-                        /*
-                        Introducir: id artículo
-                        Introducir: importe puja
-                        Sacar: estado
-                         */
-
-                        // todo : pedir datos de la puja y mandar CIFRADOS Y CON FIRMA al servidor / hilo...
-                        // todo : 4. Realizar una puja (que se firmará digitalmente)
 
                         // Pedir los datos de la puja
-
                         int idArticulo = -1;
                         boolean idValido = false;
 
@@ -336,27 +326,36 @@ public class Cliente {
                             break;
                         }
 
-                        // Generar un identificador único para la transacción
-                        String idTransaccion = UUID.randomUUID().toString();
-
-                        // Preparar los datos que se van a firmar
-                        String datos = idTransaccion + "|"
-                                + usuarioActivo.getUsuario() + "|"
-                                + idArticulo + "|"
-                                + Float.toString(importePuja);
-
-                        // Firmar los datos con la clave privada
-                        String firmaDigital = Seguridad.firmar(datos, clavePrivadaActiva);
-
                         // Enviar la petición al servidor
                         salida.writeObject("PUJAR");
-                        salida.writeObject(idArticulo);
-                        salida.writeObject(importePuja);
-                        salida.writeObject(idTransaccion);
-                        salida.writeObject(firmaDigital);
                         salida.flush();
 
-                        // Recibir el resultado
+                        salida.writeObject(idArticulo);
+                        salida.writeObject(importePuja);
+                        salida.flush();
+
+                        // Recibir el identificador generado por el servidor
+                        String idTransaccion = (String) entrada.readObject();
+
+                        // Comprobar que el servidor ha autorizado la operación
+                        if (idTransaccion == null) {
+                            System.out.println("\nNo se puede realizar la puja: debes iniciar sesión.");
+                            break;
+                        }
+
+                        // Firmar los datos de la puja
+                        String datos = idTransaccion + "|" +
+                                usuarioActivo.getUsuario() + "|" +
+                                idArticulo + "|" +
+                                Float.toString(importePuja);
+
+                        String firma = Seguridad.firmar(datos, clavePrivadaActiva);
+
+                        // Enviar la firma
+                        salida.writeObject(firma);
+                        salida.flush();
+
+                        // Recibir el resultado de la operación
                         String resultadoPuja = (String) entrada.readObject();
 
                         System.out.println(resultadoPuja);
