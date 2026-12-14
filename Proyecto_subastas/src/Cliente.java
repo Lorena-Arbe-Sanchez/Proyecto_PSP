@@ -23,34 +23,30 @@ public class Cliente {
 
     public static void main(String[] args) throws IOException, ClassNotFoundException {
 
+        // Configurar el almacén de confianza del cliente
+        System.setProperty("javax.net.ssl.trustStore", "src/FicherosSeguridad/UsuarioAlmacenSSL");
+        System.setProperty("javax.net.ssl.trustStorePassword", "890123");
+
         // --- Parte de conexión ---
 
         InetAddress direccion = InetAddress.getByName("127.0.0.1");
         int puerto = 6000;
 
-        Socket socket = new Socket(direccion, puerto);
-
-        /*SSLSocketFactory fabrica = (SSLSocketFactory) SSLSocketFactory.getDefault();
+        // Crear la conexión SSL
+        SSLSocketFactory fabrica = (SSLSocketFactory) SSLSocketFactory.getDefault();
 
         SSLSocket socket = (SSLSocket) fabrica.createSocket(direccion, puerto);
 
         // Permitir TLS 1.3 y TLS 1.2
         socket.setEnabledProtocols(new String[]{"TLSv1.3", "TLSv1.2"});
 
-        // Comprobar que el certificado corresponde al servidor esperado
-        SSLParameters parametros = socket.getSSLParameters();
-        parametros.setEndpointIdentificationAlgorithm("HTTPS");
-        socket.setSSLParameters(parametros);
-
         // Iniciar la negociación TLS
-        socket.startHandshake();*/
+        socket.startHandshake();
 
         // --- Parte de entrada y salida de datos ---
 
-        Scanner sc = new Scanner(System.in);
-
         // Para leer por teclado
-        BufferedReader teclado = new BufferedReader(new InputStreamReader(System.in));
+        Scanner sc = new Scanner(System.in);
 
         // Crear el "ObjectOutputStream" ya que hay que declararlo antes que el "ObjectInputStream"
         ObjectOutputStream salida = new ObjectOutputStream(socket.getOutputStream());
@@ -193,7 +189,7 @@ public class Cliente {
                     Usuario usuario = new Usuario(nombre, apellido1, apellido2, edad, email, username, contrasena);
 
                     // Enviarlo cifrado (principalmente la contraseña) al servidor
-                    // TODO : Antes de enviarlo hay que cifrarlo
+                    // TODO : Antes de enviarlo hay que cifrarlo... ¿Pero hay q mandarlo cifrado o se cifra en el HiloServidor?
 
                     // Enviar petición de registro
                     salida.writeObject("REGISTRO");

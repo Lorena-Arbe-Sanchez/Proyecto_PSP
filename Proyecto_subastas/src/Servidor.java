@@ -90,19 +90,21 @@ public class Servidor {
         listaPujas.add(new Puja(9, 6, 2, 35f, new GregorianCalendar(2026, Calendar.DECEMBER, 11).getTime(), Puja.Estado.ACEPTADA));
 
 
+        // Configurar el almacén de claves del servidor
+        System.setProperty("javax.net.ssl.keyStore", "src/FicherosSeguridad/AlmacenSSL.jks");
+        System.setProperty("javax.net.ssl.keyStorePassword", "1234567");
+
         int puerto = 6000;
 
-        // Crear el servidor TCP
-        ServerSocket servidor = new ServerSocket(puerto);
-
-        /*SSLServerSocketFactory fabrica = (SSLServerSocketFactory) SSLServerSocketFactory.getDefault();
+        // Crear el servidor SSL
+        SSLServerSocketFactory fabrica = (SSLServerSocketFactory) SSLServerSocketFactory.getDefault();
 
         SSLServerSocket servidor = (SSLServerSocket) fabrica.createServerSocket(puerto);
 
         // Permitir TLS 1.3 y TLS 1.2
-        servidor.setEnabledProtocols(new String[]{"TLSv1.3", "TLSv1.2"});*/
+        servidor.setEnabledProtocols(new String[]{"TLSv1.3", "TLSv1.2"});
 
-        System.out.println("Servidor TCP multicliente escuchando en el puerto " + puerto);
+        System.out.println("Servidor TCP seguro multicliente escuchando en el puerto " + puerto);
 
         // Aceptar conexiones continuamente
         while (true) {
