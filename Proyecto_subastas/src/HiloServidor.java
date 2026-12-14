@@ -18,8 +18,6 @@ public class HiloServidor extends Thread {
     private ArrayList<Puja> listaPujas;
 
     // Usuario que ha iniciado sesión en esta conexión
-//    private Usuario usuarioActivo = null;
-
     // El valor "-1" significa que no hay ningún usuario conectado
     private int idUsuarioActivo = -1;
 
@@ -91,7 +89,8 @@ public class HiloServidor extends Thread {
                             String username = (String) entrada.readObject();
                             String password = (String) entrada.readObject();
 
-                            // todo : primero hay que validar las credenciales para ver si cumplen los patrones
+                            // Reiniciar la sesión antes de comprobar las credenciales
+                            idUsuarioActivo = -1;
 
                             Usuario usuarioBusqueda = null;
 
@@ -115,7 +114,6 @@ public class HiloServidor extends Thread {
                                                 null
                                         );
 
-//                                        usuarioActivo = usuarioBusqueda;
                                         idUsuarioActivo = i;
 
                                         break;
@@ -130,9 +128,11 @@ public class HiloServidor extends Thread {
 
                         case "CATALOGO":
 
-                            /*if (usuarioActivo == null) {
+                            // Comprobar que hay una sesión iniciada
+                            if (idUsuarioActivo == -1) {
                                 salida.writeObject("Debes iniciar sesión para consultar el catálogo.");
-                            } else {*/
+                                break;
+                            }
 
                             StringBuilder listado = new StringBuilder();
 
@@ -184,12 +184,12 @@ public class HiloServidor extends Thread {
                             int idArticulo = (int) entrada.readObject();
                             float importe = (float) entrada.readObject();
 
-                            /*// Comprobar que hay una sesión iniciada
-                            if (usuarioActivo == null) {
+                            // Comprobar que hay una sesión iniciada
+                            if (idUsuarioActivo == -1) {
                                 salida.writeObject("Debes iniciar sesión para realizar una puja.");
 //                                salida.flush();
                                 break;
-                            }*/
+                            }
 
                             // Comprobar que el importe es válido
                             if (!Float.isFinite(importe) || importe <= 0) {
@@ -266,7 +266,6 @@ public class HiloServidor extends Thread {
 
                         case "LOGOUT":
 
-//                            usuarioActivo = null;
                             idUsuarioActivo = -1;
 
                             salida.writeObject("\nLa sesión ha sido cerrada.");
@@ -276,6 +275,7 @@ public class HiloServidor extends Thread {
 
                         case "SALIR":
 
+                            idUsuarioActivo = -1;
                             salida.writeObject("\nConexión cerrada.");
 //                            salida.flush();
 
@@ -285,7 +285,7 @@ public class HiloServidor extends Thread {
 
                         default:
 
-                            salida.writeObject("Operación no reconocida.");
+                            salida.writeObject("\nOperación no reconocida.");
 //                            salida.flush();
 
                             break;
@@ -294,12 +294,12 @@ public class HiloServidor extends Thread {
             }
 
         } catch (IOException | ClassNotFoundException e) {
-            System.out.println("Cliente desconectado: " + socket.getInetAddress());
+            System.out.println("\nCliente desconectado: " + socket.getInetAddress());
         } finally {
             try {
                 socket.close();
             } catch (IOException e) {
-                System.out.println("Error al cerrar la conexión.");
+                System.out.println("\nError al cerrar la conexión.");
             }
         }
     }

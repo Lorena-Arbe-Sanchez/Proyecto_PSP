@@ -92,4 +92,34 @@ public class Validaciones {
 
         return cadenaMensajeError;
     }
+
+    // Validar cada dato individualmente desde el cliente
+
+    public static String validarNombre(String valor) {
+        return validarTexto(valor, "nombre", "");
+    }
+
+    public static String validarApellido1(String valor) {
+        return validarTexto(valor, "primer apellido", "");
+    }
+
+    public static String validarApellido2(String valor) {
+        return validarTexto(valor, "segundo apellido", "");
+    }
+
+    public static String validarEdad(int valor) {
+        return validarEdad(valor, "");
+    }
+
+    public static String validarEmail(String valor) {
+        return validarEmail(valor, "");
+    }
+
+    public static String validarUsername(String valor) {
+        return validarUsername(valor, "");
+    }
+
+    public static String validarContrasena(String valor) {
+        return validarContrasena(valor, "");
+    }
 }

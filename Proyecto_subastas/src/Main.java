@@ -4,61 +4,9 @@ import java.util.Scanner;
 
 public class Main {
 
-    // TODO : Esto se supone que tendría q estar en el servidor
-
     static void main(String[] args) {
 
         // TODO : Almacenar los datos como queramos (array) --> Tener unos 3 datos de prueba (10 artículos y 3 usuarios) y luego en la ejecución probar a crear 1
-
-        Scanner sc = new Scanner(System.in);
-
-        boolean salir = false;
-
-        while (!salir) {
-
-            System.out.println("""
-                    Posibles acciones a realizar:
-                    1. Dar de alta un usuario
-                    2. Autenticarse
-                    3. Ver catálogo de subastas
-                    4. Realizar una puja (que se firmará digitalmente)
-                    5. Cerrar sesión
-                    6. Salir
-                    
-                    Elige una opción del menú:""");
-
-            String opcionMenu = sc.nextLine();
-
-            switch (opcionMenu) {
-                case "1":
-                    System.out.println("Dar de alta un usuario");
-                    break;
-
-                case "2":
-                    System.out.println("Autenticarse");
-                    break;
-
-                case "3":
-                    System.out.println("Ver catálogo de subastas");
-                    break;
-
-                case "4":
-                    System.out.println("Realizar una puja");
-                    break;
-
-                case "5":
-                    // todo
-                    break;
-
-                case "6":
-                    salir = true;
-                    System.out.println("Agur.");
-                    break;
-
-                default:
-                    System.out.println("Opción no válida.");
-            }
-        }
 
         //
     }

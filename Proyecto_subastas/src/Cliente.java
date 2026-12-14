@@ -59,33 +59,109 @@ public class Cliente {
             opcionMenu = sc.nextLine();
 
             switch (opcionMenu) {
+
                 case "1":
                     // Habrá que pedir los datos, crear el objeto, enviarlo cifrado al servidor y validarlo allí
 
-                    // TODO : Cuando funcione, hacer que vaya validando según se teclean los datos, para poder hacer bucle de volver a pedirlos
-                    // TODO : Hacer que lo muestre en bucle o como "throw Exception" o algo
+                    // TODO : Cuando funcione, hacer que vaya validando según se teclean los datos, para poder hacer bucle de volver a pedirlos si están mal
+                    // TODO : Si ocurre eso, hacer que lo muestre en bucle o como "throw Exception" o mensaje o algo
 
                     // Pedir los datos
-                    System.out.println("\nIngresa tu nombre:");
-                    String nombre = sc.nextLine();
 
-                    System.out.println("Ingresa tu primer apellido:");
-                    String apellido1 = sc.nextLine();
+                    // Pedir el nombre
+                    String nombre;
+                    do {
+                        System.out.println("\nIngresa tu nombre:");
+                        nombre = sc.nextLine();
 
-                    System.out.println("Ingresa tu segundo apellido:");
-                    String apellido2 = sc.nextLine();
+                        String error = Validaciones.validarNombre(nombre);
+                        if (!error.isEmpty()) {
+                            System.out.println(error);
+                        }
+                    } while (!Validaciones.validarNombre(nombre).isEmpty());
 
-                    System.out.println("Ingresa tu edad:");
-                    int edad = Integer.parseInt(sc.nextLine());
+                    // Pedir el primer apellido
+                    String apellido1;
+                    do {
+                        System.out.println("Ingresa tu primer apellido:");
+                        apellido1 = sc.nextLine();
 
-                    System.out.println("Ingresa tu email:");
-                    String email = sc.nextLine();
+                        String error = Validaciones.validarApellido1(apellido1);
+                        if (!error.isEmpty()) {
+                            System.out.println(error);
+                        }
+                    } while (!Validaciones.validarApellido1(apellido1).isEmpty());
 
-                    System.out.println("Ingresa tu nombre de usuario:");
-                    String username = sc.nextLine();
+                    // Pedir el segundo apellido
+                    String apellido2;
+                    do {
+                        System.out.println("Ingresa tu segundo apellido:");
+                        apellido2 = sc.nextLine();
 
-                    System.out.println("Ingresa tu contraseña:");
-                    String contrasena = sc.nextLine();
+                        String error = Validaciones.validarApellido2(apellido2);
+                        if (!error.isEmpty()) {
+                            System.out.println(error);
+                        }
+                    } while (!Validaciones.validarApellido2(apellido2).isEmpty());
+
+                    // Pedir la edad
+                    int edad = -1;
+                    boolean edadValida = false;
+
+                    do {
+                        System.out.println("Ingresa tu edad:");
+
+                        try {
+                            edad = Integer.parseInt(sc.nextLine());
+
+                            String error = Validaciones.validarEdad(edad);
+                            if (error.isEmpty()) {
+                                edadValida = true;
+                            } else {
+                                System.out.println(error);
+                            }
+
+                        } catch (NumberFormatException e) {
+                            System.out.println("La edad debe ser un número entero.\n");
+                        }
+
+                    } while (!edadValida);
+
+                    // Pedir el email
+                    String email;
+                    do {
+                        System.out.println("Ingresa tu email:");
+                        email = sc.nextLine();
+
+                        String error = Validaciones.validarEmail(email);
+                        if (!error.isEmpty()) {
+                            System.out.println(error);
+                        }
+                    } while (!Validaciones.validarEmail(email).isEmpty());
+
+                    // Pedir el nombre de usuario
+                    String username;
+                    do {
+                        System.out.println("Ingresa tu nombre de usuario:");
+                        username = sc.nextLine();
+
+                        String error = Validaciones.validarUsername(username);
+                        if (!error.isEmpty()) {
+                            System.out.println(error);
+                        }
+                    } while (!Validaciones.validarUsername(username).isEmpty());
+
+                    // Pedir la contraseña
+                    String contrasena;
+                    do {
+                        System.out.println("Ingresa tu contraseña:");
+                        contrasena = sc.nextLine();
+
+                        String error = Validaciones.validarContrasena(contrasena);
+                        if (!error.isEmpty()) {
+                            System.out.println(error);
+                        }
+                    } while (!Validaciones.validarContrasena(contrasena).isEmpty());
 
                     // Crear el objeto
                     Usuario usuario = new Usuario(nombre, apellido1, apellido2, edad, email, username, contrasena);
@@ -103,7 +179,13 @@ public class Cliente {
                     System.out.println(mensajeRegistro);
 
                     break;
+
                 case "2":
+                    if (usuarioActivo != null) {
+                        System.out.println("\nYa hay una sesión iniciada.");
+                        break;
+                    }
+
                     // Habrá que pedir el username y contraseña, y comprobar con lo del servidor
 
                     System.out.println("\nIngresa tu nombre de usuario:");
@@ -170,11 +252,46 @@ public class Cliente {
                         // todo : 4. Realizar una puja (que se firmará digitalmente)
 
                         // Pedir los datos de la puja
-                        System.out.println("\nIngresa el ID del artículo al que quieres pujar:");
-                        int idArticulo = Integer.parseInt(sc.nextLine());
 
-                        System.out.println("Ingresa el importe de la puja:");
-                        float importePuja = Float.parseFloat(sc.nextLine());
+                        int idArticulo = -1;
+                        boolean idValido = false;
+
+                        while (!idValido) {
+                            System.out.println("\nIntroduce el ID del artículo al que quieres pujar:");
+
+                            try {
+                                idArticulo = Integer.parseInt(sc.nextLine());
+
+                                if (idArticulo >= 0) {
+                                    idValido = true;
+                                } else {
+                                    System.out.println("\nEl ID no puede ser negativo.");
+                                }
+
+                            } catch (NumberFormatException e) {
+                                System.out.println("\nDebes introducir un número entero.");
+                            }
+                        }
+
+                        float importePuja = 0;
+                        boolean importeValido = false;
+
+                        while (!importeValido) {
+                            System.out.println("Introduce el importe de la puja:");
+
+                            try {
+                                importePuja = Float.parseFloat(sc.nextLine());
+
+                                if (Float.isFinite(importePuja) && importePuja > 0) {
+                                    importeValido = true;
+                                } else {
+                                    System.out.println("El importe debe ser un número positivo y válido.");
+                                }
+
+                            } catch (NumberFormatException e) {
+                                System.out.println("\nDebes introducir un importe numérico.\n");
+                            }
+                        }
 
                         // Enviar la petición al servidor
                         salida.writeObject("PUJAR");
