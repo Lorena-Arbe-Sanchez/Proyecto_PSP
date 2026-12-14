@@ -127,10 +127,6 @@ public class Servidor {
                 hilo.start();
             }
 
-            // TODO : ¿Cerrar?
-            /*socket.close();
-            servidor.close();*/
-
         } catch (GeneralSecurityException e) {
             System.out.println("\nError al proteger las contraseñas de los usuarios iniciales.");
             e.printStackTrace();

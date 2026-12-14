@@ -11,8 +11,6 @@ import java.util.Scanner;
 
 // Gestionará la conexión con el servidor y las peticiones.
 
-// TODO : Utilizar "if/else" para salir anticipadamente de una operación en vez de "break"
-
 public class Cliente {
 
     // Variable global para controlar si el usuario se ha logueado o no
@@ -20,9 +18,11 @@ public class Cliente {
 
     private static PrivateKey clavePrivadaActiva = null;
 
+    // Colores ANSI para los mensajes de consola
     // Si se añaden estas variables a los "System.out.println", se puede cambiar el color de la salida de texto
-    static final String COLOR_AZUL = "\u001B[34m";
-    static final String RESET_COLOR = "\u001B[0m";
+    private static final String COLOR_AZUL = "\u001B[94m";
+    private static final String COLOR_AMARILLO = "\u001B[93m";
+    private static final String RESET_COLOR = "\u001B[0m";
 
     public static void main(String[] args) throws IOException, ClassNotFoundException, GeneralSecurityException {
 
@@ -89,10 +89,6 @@ public class Cliente {
             switch (opcionMenu) {
 
                 case "1":
-                    // Habrá que pedir los datos, crear el objeto, enviarlo cifrado al servidor y validarlo allí
-
-                    // Pedir los datos
-
                     // Pedir el nombre
                     String nombre;
                     do {
@@ -191,9 +187,6 @@ public class Cliente {
                     // Crear el objeto
                     Usuario usuario = new Usuario(nombre, apellido1, apellido2, edad, email, username, contrasena);
 
-                    // Enviarlo cifrado (principalmente la contraseña) al servidor
-                    // TODO : Antes de enviarlo hay que cifrarlo... ¿Pero hay q mandarlo cifrado o se cifra en el HiloServidor?
-
                     // Enviar petición de registro
                     salida.writeObject("REGISTRO");
                     salida.writeObject(usuario);
@@ -240,8 +233,8 @@ public class Cliente {
                         usuarioActivo = usuarioBusqueda;
                         clavePrivadaActiva = parClaves.getPrivate();
 
-                        System.out.println("\nSesión iniciada correctamente. ¡Bienvenid@, " +
-                                usuarioActivo.getNombre() + "!");
+                        System.out.println(COLOR_AZUL + "\nSesión iniciada correctamente. ¡Bienvenid@, " +
+                                usuarioActivo.getNombre() + "!" + RESET_COLOR);
                     } else {
                         usuarioActivo = null;
                         clavePrivadaActiva = null;
@@ -254,7 +247,8 @@ public class Cliente {
                 case "3":
                     // Solo los usuarios logueados podrán acceder a esta opción
                     if (usuarioActivo == null) {
-                        System.out.println("\nSe debe estar logueado para acceder a esta opción.");
+                        System.out.println(COLOR_AMARILLO + "\nSe debe estar logueado para acceder a esta opción."
+                                + RESET_COLOR);
                     } else {
                         /*
                         Artículos en subasta:
@@ -276,7 +270,8 @@ public class Cliente {
                 case "4":
                     // Solo los usuarios logueados podrán acceder a esta opción
                     if (usuarioActivo == null) {
-                        System.out.println("\nSe debe estar logueado para acceder a esta opción.");
+                        System.out.println(COLOR_AMARILLO + "\nSe debe estar logueado para acceder a esta opción."
+                                + RESET_COLOR);
                     } else {
 
                         // Pedir los datos de la puja
@@ -366,7 +361,8 @@ public class Cliente {
                 case "5":
                     // Solo los usuarios logueados podrán acceder a esta opción
                     if (usuarioActivo == null) {
-                        System.out.println("\nSe debe estar logueado para acceder a esta opción.");
+                        System.out.println(COLOR_AMARILLO + "\nSe debe estar logueado para acceder a esta opción."
+                                + RESET_COLOR);
                     } else {
                         salida.writeObject("LOGOUT");
                         salida.flush();
@@ -398,7 +394,12 @@ public class Cliente {
         }
         while (!opcionMenu.equals("6"));
 
-        // TODO : Cerrar todo lo abierto
-        socket.close();
+        try {
+            if (!socket.isClosed()) {
+                socket.close();
+            }
+        } catch (IOException e) {
+            System.out.println("\nError al cerrar la conexión: " + e.getMessage());
+        }
     }
 }

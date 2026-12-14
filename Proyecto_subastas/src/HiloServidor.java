@@ -30,6 +30,9 @@ public class HiloServidor extends Thread {
 
     private PublicKey clavePublicaActiva = null;
 
+    private static final String COLOR_AZUL = "\u001B[94m";
+    private static final String RESET_COLOR = "\u001B[0m";
+
     public HiloServidor(Socket socket, ArrayList<Usuario> listaUsuarios,
                         ArrayList<Articulo> listaArticulos,
                         ArrayList<Puja> listaPujas, Logger logger) {
@@ -431,8 +434,8 @@ public class HiloServidor extends Thread {
                                         "Transacción {0} | Usuario: {1} | Artículo: {2} | Importe: {3} | Estado: ACEPTADA",
                                         new Object[]{idTransaccion, nombreUsuario, idArticulo, importe});
 
-                                salida.writeObject("¡Puja aceptada! Ahora eres el mejor postor del artículo " + idArticulo +
-                                        ". Nuevo precio: " + importe + " €.");
+                                salida.writeObject(COLOR_AZUL + "¡Puja aceptada! Ahora eres el mejor postor del artículo " + idArticulo +
+                                        ". Nuevo precio: " + importe + " €." + RESET_COLOR);
                             } else {
                                 logger.log(Level.INFO,
                                         "Transacción {0} | Usuario: {1} | Artículo: {2} | Importe: {3} | Estado: SUPERADA",
@@ -481,9 +484,11 @@ public class HiloServidor extends Thread {
             System.out.println("\nCliente desconectado: " + socket.getInetAddress());
         } finally {
             try {
-                socket.close();
+                if (socket != null && !socket.isClosed()) {
+                    socket.close();
+                }
             } catch (IOException e) {
-                System.out.println("\nError al cerrar la conexión.");
+                System.out.println("\nError al cerrar la conexión: " + e.getMessage());
             }
         }
     }
