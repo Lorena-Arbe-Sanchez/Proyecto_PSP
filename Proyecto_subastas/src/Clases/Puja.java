@@ -18,6 +18,9 @@ public class Puja implements Serializable {
     private float importe;
     private Date fecha;
     private Estado estado;
+    private String idTransaccion;
+    private String firmaDigital;
+    private String clavePublica;
 
     public Puja() {
     }
@@ -77,5 +80,29 @@ public class Puja implements Serializable {
 
     public void setEstado(Estado estado) {
         this.estado = estado;
+    }
+
+    public String getIdTransaccion() {
+        return idTransaccion;
+    }
+
+    public void setIdTransaccion(String idTransaccion) {
+        this.idTransaccion = idTransaccion;
+    }
+
+    public String getFirmaDigital() {
+        return firmaDigital;
+    }
+
+    public void setFirmaDigital(String firmaDigital) {
+        this.firmaDigital = firmaDigital;
+    }
+
+    public String getClavePublica() {
+        return clavePublica;
+    }
+
+    public void setClavePublica(String clavePublica) {
+        this.clavePublica = clavePublica;
     }
 }

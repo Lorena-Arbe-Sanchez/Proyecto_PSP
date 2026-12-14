@@ -4,9 +4,7 @@ import Clases.Usuario;
 
 import javax.net.ssl.SSLServerSocket;
 import javax.net.ssl.SSLServerSocketFactory;
-import javax.swing.*;
 import java.io.IOException;
-import java.net.ServerSocket;
 import java.net.Socket;
 import java.security.GeneralSecurityException;
 import java.util.ArrayList;
@@ -42,7 +40,7 @@ public class Servidor {
             ));
 
         } catch (GeneralSecurityException e) {
-            System.out.println("Error al proteger las contraseñas de los usuarios iniciales.");
+            System.out.println("\nError al proteger las contraseñas de los usuarios iniciales.");
             e.printStackTrace();
             return;
         }
@@ -144,8 +142,8 @@ public class Servidor {
         );
 
         // Generar salt y hash
-        String salt = SeguridadContrasenas.generarSalt();
-        String hash = SeguridadContrasenas.generarHash(contrasena, salt);
+        String salt = Seguridad.generarSalt();
+        String hash = Seguridad.generarHash(contrasena, salt);
 
         // Guardar las credenciales protegidas
         usuario.setSaltContrasena(salt);

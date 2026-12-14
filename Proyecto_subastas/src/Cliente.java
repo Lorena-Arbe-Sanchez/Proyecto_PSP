@@ -1,12 +1,14 @@
 import Clases.Usuario;
 
-import javax.net.ssl.SSLParameters;
 import javax.net.ssl.SSLSocket;
 import javax.net.ssl.SSLSocketFactory;
 import java.io.*;
 import java.net.InetAddress;
-import java.net.Socket;
+import java.security.GeneralSecurityException;
+import java.security.KeyPair;
+import java.security.PrivateKey;
 import java.util.Scanner;
+import java.util.UUID;
 
 // Gestionará la conexión con el servidor y las peticiones.
 
@@ -17,11 +19,13 @@ public class Cliente {
     // Variable global para controlar si el usuario se ha logueado o no
     private static Usuario usuarioActivo = null;
 
+    private static PrivateKey clavePrivadaActiva = null;
+
     // Si se añaden estas variables a los "System.out.println", se puede cambiar el color de la salida de texto
     static final String COLOR_AZUL = "\u001B[34m";
     static final String RESET_COLOR = "\u001B[0m";
 
-    public static void main(String[] args) throws IOException, ClassNotFoundException {
+    public static void main(String[] args) throws IOException, ClassNotFoundException, GeneralSecurityException {
 
         // Configurar el almacén de confianza del cliente
         System.setProperty("javax.net.ssl.trustStore", "src/FicherosSeguridad/UsuarioAlmacenSSL");
@@ -215,12 +219,18 @@ public class Cliente {
                     System.out.println("Ingresa tu contraseña:");
                     String password = sc.nextLine();
 
+                    // Generar un par de claves para esta sesión
+                    KeyPair parClaves = Seguridad.generarParClaves();
+
+                    String clavePublicaBase64 = Seguridad.convertirClavePublica(parClaves.getPublic());
+
                     // Enviar petición de login
                     salida.writeObject("LOGIN");
 
                     // Mandar al servidor para buscarlo y si existe, devolver el objeto
                     salida.writeObject(user);
                     salida.writeObject(password);
+                    salida.writeObject(clavePublicaBase64);
                     salida.flush();
 
                     // Recibir mensaje del servidor sobre el usuario mandado anteriormente
@@ -229,9 +239,14 @@ public class Cliente {
                     // Solo si tiene contenido (si se ha encontrado en la BD) se asignará a la variable global
                     if (usuarioBusqueda != null) {
                         usuarioActivo = usuarioBusqueda;
+                        clavePrivadaActiva = parClaves.getPrivate();
+
                         System.out.println("\nSesión iniciada correctamente. ¡Bienvenid@, " +
                                 usuarioActivo.getNombre() + "!");
                     } else {
+                        usuarioActivo = null;
+                        clavePrivadaActiva = null;
+
                         System.out.println("\nUsuario o contraseña incorrectos.");
                     }
 
@@ -315,10 +330,30 @@ public class Cliente {
                             }
                         }
 
+                        // Comprobar que existe una clave privada para firmar
+                        if (clavePrivadaActiva == null) {
+                            System.out.println("\nNo se puede realizar la puja: no hay una clave privada activa.");
+                            break;
+                        }
+
+                        // Generar un identificador único para la transacción
+                        String idTransaccion = UUID.randomUUID().toString();
+
+                        // Preparar los datos que se van a firmar
+                        String datos = idTransaccion + "|"
+                                + usuarioActivo.getUsuario() + "|"
+                                + idArticulo + "|"
+                                + Float.toString(importePuja);
+
+                        // Firmar los datos con la clave privada
+                        String firmaDigital = Seguridad.firmar(datos, clavePrivadaActiva);
+
                         // Enviar la petición al servidor
                         salida.writeObject("PUJAR");
                         salida.writeObject(idArticulo);
                         salida.writeObject(importePuja);
+                        salida.writeObject(idTransaccion);
+                        salida.writeObject(firmaDigital);
                         salida.flush();
 
                         // Recibir el resultado
@@ -341,6 +376,7 @@ public class Cliente {
                         System.out.println(mensajeLogout);
 
                         usuarioActivo = null;
+                        clavePrivadaActiva = null;
                     }
 
                     break;

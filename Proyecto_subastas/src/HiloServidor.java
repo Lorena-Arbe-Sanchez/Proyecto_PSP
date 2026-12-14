@@ -7,7 +7,9 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
 import java.security.GeneralSecurityException;
+import java.security.PublicKey;
 import java.util.ArrayList;
+import java.util.Date;
 
 // Gestionará las peticiones de un cliente conectado.
 
@@ -21,6 +23,8 @@ public class HiloServidor extends Thread {
     // Usuario que ha iniciado sesión en esta conexión
     // El valor "-1" significa que no hay ningún usuario conectado
     private int idUsuarioActivo = -1;
+
+    private PublicKey clavePublicaActiva = null;
 
     public HiloServidor(Socket socket, ArrayList<Usuario> listaUsuarios,
                         ArrayList<Articulo> listaArticulos, ArrayList<Puja> listaPujas) {
@@ -73,9 +77,9 @@ public class HiloServidor extends Thread {
 
                                     try {
                                         // Generar salt y hash de la contraseña
-                                        String salt = SeguridadContrasenas.generarSalt();
+                                        String salt = Seguridad.generarSalt();
 
-                                        String hash = SeguridadContrasenas.generarHash(
+                                        String hash = Seguridad.generarHash(
                                                 usuario.getContrasena(),
                                                 salt
                                         );
@@ -111,9 +115,11 @@ public class HiloServidor extends Thread {
 
                             String username = (String) entrada.readObject();
                             String password = (String) entrada.readObject();
+                            String clavePublicaBase64 = (String) entrada.readObject();
 
                             // Reiniciar la sesión antes de comprobar las credenciales
                             idUsuarioActivo = -1;
+                            clavePublicaActiva = null;
 
                             Usuario usuarioBusqueda = null;
 
@@ -126,12 +132,19 @@ public class HiloServidor extends Thread {
                                     try {
 
                                         if (usuarioExistente.getUsuario().equals(username) &&
-                                                SeguridadContrasenas.verificarContrasena(
+                                                Seguridad.verificarContrasena(
                                                         password,
                                                         usuarioExistente.getSaltContrasena(),
                                                         usuarioExistente.getHashContrasena())) {
 
-                                            // Crear una copia sin contraseña
+                                            // Reconstruir la clave pública de la sesión
+                                            PublicKey clavePublica = Seguridad.reconstruirClavePublica(clavePublicaBase64);
+
+                                            // Guardar los datos de la sesión
+                                            idUsuarioActivo = i;
+                                            clavePublicaActiva = clavePublica;
+
+                                            // Crear una copia del usuario sin datos de seguridad
                                             usuarioBusqueda = new Usuario(
                                                     usuarioExistente.getNombre(),
                                                     usuarioExistente.getApellido1(),
@@ -142,13 +155,13 @@ public class HiloServidor extends Thread {
                                                     null
                                             );
 
-                                            idUsuarioActivo = i;
-
                                             break;
                                         }
-                                    } catch (GeneralSecurityException e) {
-                                        e.printStackTrace();
+                                    } catch (GeneralSecurityException | IllegalArgumentException e) {
                                         usuarioBusqueda = null;
+                                        idUsuarioActivo = -1;
+                                        clavePublicaActiva = null;
+                                        e.printStackTrace();
                                         break;
                                     }
                                 }
@@ -216,10 +229,89 @@ public class HiloServidor extends Thread {
                             // Recibir los datos de la puja
                             int idArticulo = (int) entrada.readObject();
                             float importe = (float) entrada.readObject();
+                            String idTransaccion = (String) entrada.readObject();
+                            String firmaDigital = (String) entrada.readObject();
 
                             // Comprobar que hay una sesión iniciada
-                            if (idUsuarioActivo == -1) {
+                            if (idUsuarioActivo == -1 || clavePublicaActiva == null) {
                                 salida.writeObject("Debes iniciar sesión para realizar una puja.");
+                                salida.flush();
+                                break;
+                            }
+
+                            // Obtener el nombre del usuario autenticado
+                            String nombreUsuario;
+
+                            synchronized (listaUsuarios) {
+                                nombreUsuario = listaUsuarios.get(idUsuarioActivo).getUsuario();
+                            }
+
+                            // Reconstruir los datos firmados
+                            String datos = idTransaccion + "|"
+                                    + nombreUsuario + "|"
+                                    + idArticulo + "|"
+                                    + Float.toString(importe);
+
+                            // Verificar la firma digital
+                            boolean firmaValida;
+
+                            try {
+                                firmaValida = Seguridad.verificarFirma(
+                                        datos,
+                                        firmaDigital,
+                                        clavePublicaActiva
+                                );
+                            } catch (GeneralSecurityException | IllegalArgumentException e) {
+                                firmaValida = false;
+                            }
+
+                            if (!firmaValida) {
+
+                                // Registrar la puja como rechazada
+                                int idPuja = 0;
+
+                                for (Puja puja : listaPujas) {
+                                    if (puja.getId() >= idPuja) {
+                                        idPuja = puja.getId() + 1;
+                                    }
+                                }
+
+                                Puja nuevaPuja = new Puja(
+                                        idPuja,
+                                        idArticulo,
+                                        idUsuarioActivo,
+                                        importe,
+                                        new Date(),
+                                        Puja.Estado.RECHAZADA
+                                );
+
+                                nuevaPuja.setIdTransaccion(idTransaccion);
+                                nuevaPuja.setFirmaDigital(firmaDigital);
+                                nuevaPuja.setClavePublica(
+                                        Seguridad.convertirClavePublica(clavePublicaActiva)
+                                );
+
+                                listaPujas.add(nuevaPuja);
+
+                                salida.writeObject("Puja rechazada: la firma digital no es válida.");
+                                salida.flush();
+                                break;
+                            }
+
+                            // Comprobar si la transacción ya ha sido procesada
+                            boolean transaccionRepetida = false;
+
+                            synchronized (listaPujas) {
+                                for (Puja puja : listaPujas) {
+                                    if (idTransaccion.equals(puja.getIdTransaccion())) {
+                                        transaccionRepetida = true;
+                                        break;
+                                    }
+                                }
+                            }
+
+                            if (transaccionRepetida) {
+                                salida.writeObject("Puja no realizada: la transacción ya ha sido procesada.");
                                 salida.flush();
                                 break;
                             }
@@ -278,8 +370,14 @@ public class HiloServidor extends Thread {
                                     idArticulo,
                                     idUsuarioActivo,
                                     importe,
-                                    new java.util.Date(),
+                                    new Date(),
                                     estadoPuja
+                            );
+
+                            nuevaPuja.setIdTransaccion(idTransaccion);
+                            nuevaPuja.setFirmaDigital(firmaDigital);
+                            nuevaPuja.setClavePublica(
+                                    Seguridad.convertirClavePublica(clavePublicaActiva)
                             );
 
                             listaPujas.add(nuevaPuja);
@@ -289,7 +387,7 @@ public class HiloServidor extends Thread {
                                 salida.writeObject("¡Puja aceptada! Ahora eres el mejor postor del artículo " + idArticulo +
                                         ". Nuevo precio: " + importe + " €.");
                             } else {
-                                salida.writeObject("Puja superada. El precio actual del artículo es " +
+                                salida.writeObject("\nPuja superada. El precio actual del artículo es " +
                                         articuloBusqueda.getPrecioActual() + " €.");
                             }
 
@@ -300,6 +398,7 @@ public class HiloServidor extends Thread {
                         case "LOGOUT":
 
                             idUsuarioActivo = -1;
+                            clavePublicaActiva = null;
 
                             salida.writeObject("\nLa sesión ha sido cerrada.");
                             salida.flush();
@@ -309,6 +408,7 @@ public class HiloServidor extends Thread {
                         case "SALIR":
 
                             idUsuarioActivo = -1;
+                            clavePublicaActiva = null;
                             salida.writeObject("\nConexión cerrada.");
                             salida.flush();
 
