@@ -250,12 +250,6 @@ public class Cliente {
                         System.out.println(COLOR_AMARILLO + "\nSe debe estar logueado para acceder a esta opción."
                                 + RESET_COLOR);
                     } else {
-                        /*
-                        Artículos en subasta:
-                        - 1, nombre, precio, mejor postor
-                        - 2, nombre, precio, mejor postor
-                        - 3, nombre, precio, mejor postor
-                         */
 
                         salida.writeObject("CATALOGO");
                         salida.flush();

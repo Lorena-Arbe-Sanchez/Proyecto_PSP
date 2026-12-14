@@ -18,11 +18,11 @@ import java.util.logging.Logger;
 
 public class HiloServidor extends Thread {
 
-    private Socket socket;
-    private ArrayList<Usuario> listaUsuarios;
-    private ArrayList<Articulo> listaArticulos;
-    private ArrayList<Puja> listaPujas;
-    private Logger logger;
+    private final Socket socket;
+    private final ArrayList<Usuario> listaUsuarios;
+    private final ArrayList<Articulo> listaArticulos;
+    private final ArrayList<Puja> listaPujas;
+    private final Logger logger;
 
     // Usuario que ha iniciado sesión en esta conexión
     // El valor "-1" significa que no hay ningún usuario conectado
@@ -67,6 +67,7 @@ public class HiloServidor extends Thread {
 
                             Usuario usuario = (Usuario) entrada.readObject();
 
+                            // TODO : Se podría hacer con StringBuilder
                             String mensajeError = Validaciones.validarUsuario(usuario);
 
                             // Comprobar si el username o email ya existen
@@ -169,7 +170,6 @@ public class HiloServidor extends Thread {
                                             break;
                                         }
                                     } catch (GeneralSecurityException | IllegalArgumentException e) {
-                                        usuarioBusqueda = null;
                                         idUsuarioActivo = -1;
                                         clavePublicaActiva = null;
                                         e.printStackTrace();
@@ -224,7 +224,6 @@ public class HiloServidor extends Thread {
                             }
 
                             salida.writeObject(listado.toString());
-                            /*}*/
 
                             salida.flush();
 
@@ -290,6 +289,7 @@ public class HiloServidor extends Thread {
                                 // Registrar la puja como rechazada
                                 synchronized (listaPujas) {
 
+                                    // TODO : Se puede reutilizar código
                                     int idPuja = 0;
 
                                     // Obtener el último ID y sumarle 1 unidad

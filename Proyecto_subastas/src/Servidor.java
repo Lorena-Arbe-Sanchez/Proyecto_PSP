@@ -21,7 +21,7 @@ public class Servidor {
 
     private static final Logger logger = Logger.getLogger(Servidor.class.getName());
 
-    public static void main(String[] args) throws IOException {
+    public static void main(String[] args) {
 
         // Crear Base de Datos local
 

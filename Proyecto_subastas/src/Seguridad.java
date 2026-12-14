@@ -36,6 +36,7 @@ public class Seguridad {
         );
 
         try {
+            // "PBKDF2WithHmacSHA256" es un algoritmo de hash y protección de contraseñas
             SecretKeyFactory factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
 
             byte[] hash = factory.generateSecret(spec).getEncoded();
