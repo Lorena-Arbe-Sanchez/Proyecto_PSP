@@ -7,18 +7,29 @@ import java.util.Scanner;
 
 // Gestionará la conexión con el servidor y las peticiones.
 
+// TODO : Utilizar "if/else" para salir anticipadamente de una operación en vez de "break"
+
 public class Cliente {
 
+    // Variable global para controlar si el usuario se ha logueado o no
     private static Usuario usuarioActivo = null;
+
+    // Si se añaden estas variables a los "System.out.println", se puede cambiar el color de la salida de texto
+    static final String COLOR_AZUL = "\u001B[34m";
+    static final String RESET_COLOR = "\u001B[0m";
 
     public static void main(String[] args) throws IOException, ClassNotFoundException {
 
-        Scanner sc = new Scanner(System.in);
+        // --- Parte de conexión ---
 
         InetAddress direccion = InetAddress.getByName("127.0.0.1");
         int puerto = 6000;
 
         Socket socket = new Socket(direccion, puerto);
+
+        // --- Parte de entrada y salida de datos ---
+
+        Scanner sc = new Scanner(System.in);
 
         // Para leer por teclado
         BufferedReader teclado = new BufferedReader(new InputStreamReader(System.in));
@@ -62,9 +73,6 @@ public class Cliente {
 
                 case "1":
                     // Habrá que pedir los datos, crear el objeto, enviarlo cifrado al servidor y validarlo allí
-
-                    // TODO : Cuando funcione, hacer que vaya validando según se teclean los datos, para poder hacer bucle de volver a pedirlos si están mal
-                    // TODO : Si ocurre eso, hacer que lo muestre en bucle o como "throw Exception" o mensaje o algo
 
                     // Pedir los datos
 

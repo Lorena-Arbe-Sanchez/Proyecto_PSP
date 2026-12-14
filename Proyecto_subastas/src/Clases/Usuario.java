@@ -11,6 +11,8 @@ public class Usuario implements Serializable {
     private String email;
     private String usuario;
     private String contrasena;
+    private String hashContrasena;
+    private String saltContrasena;
 
     public Usuario() {
     }
@@ -79,5 +81,21 @@ public class Usuario implements Serializable {
 
     public void setContrasena(String contrasena) {
         this.contrasena = contrasena;
+    }
+
+    public String getHashContrasena() {
+        return hashContrasena;
+    }
+
+    public void setHashContrasena(String hashContrasena) {
+        this.hashContrasena = hashContrasena;
+    }
+
+    public String getSaltContrasena() {
+        return saltContrasena;
+    }
+
+    public void setSaltContrasena(String saltContrasena) {
+        this.saltContrasena = saltContrasena;
     }
 }

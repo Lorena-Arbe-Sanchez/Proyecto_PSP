@@ -6,6 +6,7 @@ import javax.swing.*;
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.security.GeneralSecurityException;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.GregorianCalendar;
@@ -21,9 +22,28 @@ public class Servidor {
         // ArrayList para guardar los usuarios
         ArrayList<Usuario> listaUsuarios = new ArrayList<>();
 
-        listaUsuarios.add(new Usuario("Lucía", "Martín", "Pérez", 24, "lucia.martin@gmail.com", "Usuario1", "Usuario1+"));
-        listaUsuarios.add(new Usuario("Íñigo", "García", "López", 32, "inigo.garcia@outlook.es", "Usuario2", "Usuario2+"));
-        listaUsuarios.add(new Usuario("Ane", "Fernández", "Ruiz", 28, "ane.fernandez@hotmail.com", "Usuario3", "Usuario3+"));
+        try {
+
+            listaUsuarios.add(crearUsuarioInicial(
+                    "Lucía", "Martín", "Pérez", 24,
+                    "lucia.martin@gmail.com", "Usuario1", "Usuario1+"
+            ));
+
+            listaUsuarios.add(crearUsuarioInicial(
+                    "Íñigo", "García", "López", 32,
+                    "inigo.garcia@outlook.es", "Usuario2", "Usuario2+"
+            ));
+
+            listaUsuarios.add(crearUsuarioInicial(
+                    "Ane", "Fernández", "Ruiz", 28,
+                    "ane.fernandez@hotmail.com", "Usuario3", "Usuario3+"
+            ));
+
+        } catch (GeneralSecurityException e) {
+            System.out.println("Error al proteger las contraseñas de los usuarios iniciales.");
+            e.printStackTrace();
+            return;
+        }
 
         // ArrayList para guardar el listado de artículos en subasta
         ArrayList<Articulo> listaArticulos = new ArrayList<>();
@@ -89,5 +109,38 @@ public class Servidor {
         // TODO : ¿Cerrar?
         /*socket.close();
         servidor.close();*/
+    }
+
+    // Crear un usuario inicial almacenando su contraseña protegida
+    private static Usuario crearUsuarioInicial(
+            String nombre,
+            String apellido1,
+            String apellido2,
+            int edad,
+            String email,
+            String username,
+            String contrasena) throws GeneralSecurityException {
+
+        // Crear el usuario
+        Usuario usuario = new Usuario(
+                nombre,
+                apellido1,
+                apellido2,
+                edad,
+                email,
+                username,
+                contrasena
+        );
+
+        // Generar salt y hash
+        String salt = SeguridadContrasenas.generarSalt();
+        String hash = SeguridadContrasenas.generarHash(contrasena, salt);
+
+        // Guardar las credenciales protegidas
+        usuario.setSaltContrasena(salt);
+        usuario.setHashContrasena(hash);
+        usuario.setContrasena(null);
+
+        return usuario;
     }
 }

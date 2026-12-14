@@ -30,7 +30,7 @@ public class Validaciones {
         if (valor == null || valor.isBlank()) {
             cadenaMensajeError += "El " + nombreTexto + " no puede estar vacío.\n";
         } else if (!valor.matches(patronTexto.pattern())) {
-            cadenaMensajeError += "El " + nombreTexto + " debe estar formado por caracteres de texto.\n";
+            cadenaMensajeError += "El " + nombreTexto + " debe estar formado por caracteres de texto y ser válido.\n";
         }
 
         return cadenaMensajeError;

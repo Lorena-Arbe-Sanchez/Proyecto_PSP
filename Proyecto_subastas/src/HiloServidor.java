@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
+import java.security.GeneralSecurityException;
 import java.util.ArrayList;
 
 // Gestionará las peticiones de un cliente conectado.
@@ -69,7 +70,29 @@ public class HiloServidor extends Thread {
 
                                 // Guardar el usuario si no hay errores
                                 if (mensajeError.isBlank()) {
-                                    listaUsuarios.add(usuario);
+
+                                    try {
+                                        // Generar salt y hash de la contraseña
+                                        String salt = SeguridadContrasenas.generarSalt();
+
+                                        String hash = SeguridadContrasenas.generarHash(
+                                                usuario.getContrasena(),
+                                                salt
+                                        );
+
+                                        // Guardar las credenciales protegidas
+                                        usuario.setSaltContrasena(salt);
+                                        usuario.setHashContrasena(hash);
+
+                                        // No conservar la contraseña original
+                                        usuario.setContrasena(null);
+
+                                        listaUsuarios.add(usuario);
+
+                                    } catch (GeneralSecurityException e) {
+                                        mensajeError = "Error al proteger la contraseña. No se ha podido registrar el usuario.";
+                                        e.printStackTrace();
+                                    }
                                 }
                             }
 
@@ -100,22 +123,32 @@ public class HiloServidor extends Thread {
 
                                     Usuario usuarioExistente = listaUsuarios.get(i);
 
-                                    if (usuarioExistente.getUsuario().equals(username) &&
-                                            usuarioExistente.getContrasena().equals(password)) {
+                                    try {
 
-                                        // Crear una copia sin contraseña
-                                        usuarioBusqueda = new Usuario(
-                                                usuarioExistente.getNombre(),
-                                                usuarioExistente.getApellido1(),
-                                                usuarioExistente.getApellido2(),
-                                                usuarioExistente.getEdad(),
-                                                usuarioExistente.getEmail(),
-                                                usuarioExistente.getUsuario(),
-                                                null
-                                        );
+                                        if (usuarioExistente.getUsuario().equals(username) &&
+                                                SeguridadContrasenas.verificarContrasena(
+                                                        password,
+                                                        usuarioExistente.getSaltContrasena(),
+                                                        usuarioExistente.getHashContrasena())) {
 
-                                        idUsuarioActivo = i;
+                                            // Crear una copia sin contraseña
+                                            usuarioBusqueda = new Usuario(
+                                                    usuarioExistente.getNombre(),
+                                                    usuarioExistente.getApellido1(),
+                                                    usuarioExistente.getApellido2(),
+                                                    usuarioExistente.getEdad(),
+                                                    usuarioExistente.getEmail(),
+                                                    usuarioExistente.getUsuario(),
+                                                    null
+                                            );
 
+                                            idUsuarioActivo = i;
+
+                                            break;
+                                        }
+                                    } catch (GeneralSecurityException e) {
+                                        e.printStackTrace();
+                                        usuarioBusqueda = null;
                                         break;
                                     }
                                 }
