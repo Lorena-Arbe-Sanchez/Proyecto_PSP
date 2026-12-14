@@ -2,6 +2,8 @@ import Clases.Articulo;
 import Clases.Puja;
 import Clases.Usuario;
 
+import javax.net.ssl.SSLServerSocket;
+import javax.net.ssl.SSLServerSocketFactory;
 import javax.swing.*;
 import java.io.IOException;
 import java.net.ServerSocket;
@@ -92,6 +94,13 @@ public class Servidor {
 
         // Crear el servidor TCP
         ServerSocket servidor = new ServerSocket(puerto);
+
+        /*SSLServerSocketFactory fabrica = (SSLServerSocketFactory) SSLServerSocketFactory.getDefault();
+
+        SSLServerSocket servidor = (SSLServerSocket) fabrica.createServerSocket(puerto);
+
+        // Permitir TLS 1.3 y TLS 1.2
+        servidor.setEnabledProtocols(new String[]{"TLSv1.3", "TLSv1.2"});*/
 
         System.out.println("Servidor TCP multicliente escuchando en el puerto " + puerto);
 

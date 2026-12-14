@@ -1,5 +1,8 @@
 import Clases.Usuario;
 
+import javax.net.ssl.SSLParameters;
+import javax.net.ssl.SSLSocket;
+import javax.net.ssl.SSLSocketFactory;
 import java.io.*;
 import java.net.InetAddress;
 import java.net.Socket;
@@ -27,6 +30,21 @@ public class Cliente {
 
         Socket socket = new Socket(direccion, puerto);
 
+        /*SSLSocketFactory fabrica = (SSLSocketFactory) SSLSocketFactory.getDefault();
+
+        SSLSocket socket = (SSLSocket) fabrica.createSocket(direccion, puerto);
+
+        // Permitir TLS 1.3 y TLS 1.2
+        socket.setEnabledProtocols(new String[]{"TLSv1.3", "TLSv1.2"});
+
+        // Comprobar que el certificado corresponde al servidor esperado
+        SSLParameters parametros = socket.getSSLParameters();
+        parametros.setEndpointIdentificationAlgorithm("HTTPS");
+        socket.setSSLParameters(parametros);
+
+        // Iniciar la negociación TLS
+        socket.startHandshake();*/
+
         // --- Parte de entrada y salida de datos ---
 
         Scanner sc = new Scanner(System.in);
@@ -36,7 +54,7 @@ public class Cliente {
 
         // Crear el "ObjectOutputStream" ya que hay que declararlo antes que el "ObjectInputStream"
         ObjectOutputStream salida = new ObjectOutputStream(socket.getOutputStream());
-//        salida.flush(); // todo : mirar si aparece en teoría (y si no; intentar no ponerlo y buscarle sustitutos de cosas aprendidas)
+        salida.flush();
         ObjectInputStream entrada = new ObjectInputStream(socket.getInputStream());
 
         String opcionMenu;
@@ -180,7 +198,7 @@ public class Cliente {
                     // Enviar petición de registro
                     salida.writeObject("REGISTRO");
                     salida.writeObject(usuario);
-//                    salida.flush();
+                    salida.flush();
 
                     // Recibir resultado
                     String mensajeRegistro = (String) entrada.readObject();
@@ -207,7 +225,7 @@ public class Cliente {
                     // Mandar al servidor para buscarlo y si existe, devolver el objeto
                     salida.writeObject(user);
                     salida.writeObject(password);
-//                    salida.flush();
+                    salida.flush();
 
                     // Recibir mensaje del servidor sobre el usuario mandado anteriormente
                     Usuario usuarioBusqueda = (Usuario) entrada.readObject();
@@ -236,7 +254,7 @@ public class Cliente {
                          */
 
                         salida.writeObject("CATALOGO");
-//                        salida.flush();
+                        salida.flush();
 
                         String listadoSubastas = (String) entrada.readObject();
 
@@ -305,7 +323,7 @@ public class Cliente {
                         salida.writeObject("PUJAR");
                         salida.writeObject(idArticulo);
                         salida.writeObject(importePuja);
-//                        salida.flush();
+                        salida.flush();
 
                         // Recibir el resultado
                         String resultadoPuja = (String) entrada.readObject();
@@ -321,7 +339,7 @@ public class Cliente {
                         System.out.println("\nSe debe estar logueado para acceder a esta opción.");
                     } else {
                         salida.writeObject("LOGOUT");
-//                        salida.flush();
+                        salida.flush();
 
                         String mensajeLogout = (String) entrada.readObject();
                         System.out.println(mensajeLogout);
@@ -333,7 +351,7 @@ public class Cliente {
 
                 case "6":
                     salida.writeObject("SALIR");
-//                    salida.flush();
+                    salida.flush();
 
                     String mensajeSalir = (String) entrada.readObject();
                     System.out.println(mensajeSalir);

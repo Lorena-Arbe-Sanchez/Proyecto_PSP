@@ -36,7 +36,7 @@ public class HiloServidor extends Thread {
 
         try (ObjectOutputStream salida = new ObjectOutputStream(socket.getOutputStream())) {
 
-//            salida.flush();
+            salida.flush();
 
             try (ObjectInputStream entrada = new ObjectInputStream(socket.getInputStream())) {
 
@@ -103,7 +103,7 @@ public class HiloServidor extends Thread {
                                 salida.writeObject(mensajeError);
                             }
 
-//                            salida.flush();
+                            salida.flush();
 
                             break;
 
@@ -155,7 +155,7 @@ public class HiloServidor extends Thread {
                             }
 
                             salida.writeObject(usuarioBusqueda);
-//                            salida.flush();
+                            salida.flush();
 
                             break;
 
@@ -202,7 +202,7 @@ public class HiloServidor extends Thread {
                             salida.writeObject(listado.toString());
                             /*}*/
 
-//                            salida.flush();
+                            salida.flush();
 
                             break;
 
@@ -220,14 +220,14 @@ public class HiloServidor extends Thread {
                             // Comprobar que hay una sesión iniciada
                             if (idUsuarioActivo == -1) {
                                 salida.writeObject("Debes iniciar sesión para realizar una puja.");
-//                                salida.flush();
+                                salida.flush();
                                 break;
                             }
 
                             // Comprobar que el importe es válido
                             if (!Float.isFinite(importe) || importe <= 0) {
                                 salida.writeObject("El importe de la puja debe ser un número positivo.");
-//                                salida.flush();
+                                salida.flush();
                                 break;
                             }
 
@@ -243,7 +243,7 @@ public class HiloServidor extends Thread {
 
                             if (articuloBusqueda == null) {
                                 salida.writeObject("\nNo existe ningún artículo con ese ID.");
-//                                salida.flush();
+                                salida.flush();
                                 break;
                             }
 
@@ -293,7 +293,7 @@ public class HiloServidor extends Thread {
                                         articuloBusqueda.getPrecioActual() + " €.");
                             }
 
-//                            salida.flush();
+                            salida.flush();
 
                             break;
 
@@ -302,7 +302,7 @@ public class HiloServidor extends Thread {
                             idUsuarioActivo = -1;
 
                             salida.writeObject("\nLa sesión ha sido cerrada.");
-//                            salida.flush();
+                            salida.flush();
 
                             break;
 
@@ -310,7 +310,7 @@ public class HiloServidor extends Thread {
 
                             idUsuarioActivo = -1;
                             salida.writeObject("\nConexión cerrada.");
-//                            salida.flush();
+                            salida.flush();
 
                             continuar = false;
 
@@ -319,7 +319,7 @@ public class HiloServidor extends Thread {
                         default:
 
                             salida.writeObject("\nOperación no reconocida.");
-//                            salida.flush();
+                            salida.flush();
 
                             break;
                     }
