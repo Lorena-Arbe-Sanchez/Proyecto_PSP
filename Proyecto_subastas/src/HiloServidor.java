@@ -68,6 +68,8 @@ public class HiloServidor extends Thread {
 
                             // Comprobar si el username o email ya existen
                             synchronized (listaUsuarios) {
+                                // Sección crítica
+
                                 for (Usuario usuarioExistente : listaUsuarios) {
                                     if (usuarioExistente.getUsuario().equals(usuario.getUsuario())) {
                                         mensajeError += "\nEl nombre de usuario ya existe.\n";
@@ -283,30 +285,35 @@ public class HiloServidor extends Thread {
                             if (!firmaValida) {
 
                                 // Registrar la puja como rechazada
-                                int idPuja = 0;
+                                synchronized (listaPujas) {
 
-                                for (Puja puja : listaPujas) {
-                                    if (puja.getId() >= idPuja) {
-                                        idPuja = puja.getId() + 1;
+                                    int idPuja = 0;
+
+                                    // Obtener el último ID y sumarle 1 unidad
+                                    for (Puja puja : listaPujas) {
+                                        if (puja.getId() >= idPuja) {
+                                            idPuja = puja.getId() + 1;
+                                        }
                                     }
+
+                                    // Crear y guardar la puja
+                                    Puja nuevaPuja = new Puja(
+                                            idPuja,
+                                            idArticulo,
+                                            idUsuarioActivo,
+                                            importe,
+                                            new Date(),
+                                            Puja.Estado.RECHAZADA
+                                    );
+
+                                    nuevaPuja.setIdTransaccion(idTransaccion);
+                                    nuevaPuja.setFirmaDigital(firmaDigital);
+                                    nuevaPuja.setClavePublica(
+                                            Seguridad.convertirClavePublica(clavePublicaActiva)
+                                    );
+
+                                    listaPujas.add(nuevaPuja);
                                 }
-
-                                Puja nuevaPuja = new Puja(
-                                        idPuja,
-                                        idArticulo,
-                                        idUsuarioActivo,
-                                        importe,
-                                        new Date(),
-                                        Puja.Estado.RECHAZADA
-                                );
-
-                                nuevaPuja.setIdTransaccion(idTransaccion);
-                                nuevaPuja.setFirmaDigital(firmaDigital);
-                                nuevaPuja.setClavePublica(
-                                        Seguridad.convertirClavePublica(clavePublicaActiva)
-                                );
-
-                                listaPujas.add(nuevaPuja);
 
                                 logger.log(Level.WARNING,
                                         "Transacción {0} | Usuario: {1} | Artículo: {2} | Importe: {3} | Estado: RECHAZADA | Motivo: firma digital no válida",
@@ -317,101 +324,106 @@ public class HiloServidor extends Thread {
                                 break;
                             }
 
-                            // Comprobar si la transacción ya ha sido procesada
-                            boolean transaccionRepetida = false;
+                            // Variables para guardar el resultado de la puja
+                            Puja.Estado estadoPuja;
+                            Articulo articuloBusqueda = null;
 
-                            synchronized (listaPujas) {
-                                for (Puja puja : listaPujas) {
-                                    if (idTransaccion.equals(puja.getIdTransaccion())) {
-                                        transaccionRepetida = true;
+                            // Proteger el procesamiento de las pujas
+                            synchronized (listaArticulos) {
+
+                                // Comprobar si la transacción ya ha sido procesada
+                                boolean transaccionRepetida = false;
+
+                                synchronized (listaPujas) {
+                                    for (Puja puja : listaPujas) {
+                                        if (idTransaccion.equals(puja.getIdTransaccion())) {
+                                            transaccionRepetida = true;
+                                            break;
+                                        }
+                                    }
+                                }
+
+                                if (transaccionRepetida) {
+                                    logger.log(Level.WARNING,
+                                            "Transacción {0} | Usuario: {1} | Artículo: {2} | Importe: {3} | Estado: RECHAZADA | Motivo: transacción repetida",
+                                            new Object[]{idTransaccion, nombreUsuario, idArticulo, importe});
+
+                                    salida.writeObject("Puja no realizada: la transacción ya ha sido procesada.");
+                                    salida.flush();
+                                    break;
+                                }
+
+                                // Comprobar que el importe es válido
+                                if (!Float.isFinite(importe) || importe <= 0) {
+                                    logger.log(Level.WARNING,
+                                            "Transacción {0} | Usuario: {1} | Artículo: {2} | Importe: {3} | Estado: RECHAZADA | Motivo: importe no válido",
+                                            new Object[]{idTransaccion, nombreUsuario, idArticulo, importe});
+
+                                    salida.writeObject("El importe de la puja debe ser un número positivo.");
+                                    salida.flush();
+                                    break;
+                                }
+
+                                // Buscar el artículo
+                                for (Articulo articulo : listaArticulos) {
+                                    if (articulo.getId() == idArticulo) {
+                                        articuloBusqueda = articulo;
                                         break;
                                     }
                                 }
-                            }
 
-                            if (transaccionRepetida) {
-                                logger.log(Level.WARNING,
-                                        "Transacción {0} | Usuario: {1} | Artículo: {2} | Importe: {3} | Estado: RECHAZADA | Motivo: transacción repetida",
-                                        new Object[]{idTransaccion, nombreUsuario, idArticulo, importe});
+                                if (articuloBusqueda == null) {
+                                    logger.log(Level.WARNING,
+                                            "Transacción {0} | Usuario: {1} | Artículo: {2} | Importe: {3} | Estado: RECHAZADA | Motivo: artículo inexistente",
+                                            new Object[]{idTransaccion, nombreUsuario, idArticulo, importe});
 
-                                salida.writeObject("Puja no realizada: la transacción ya ha sido procesada.");
-                                salida.flush();
-                                break;
-                            }
-
-                            // Comprobar que el importe es válido
-                            if (!Float.isFinite(importe) || importe <= 0) {
-                                logger.log(Level.WARNING,
-                                        "Transacción {0} | Usuario: {1} | Artículo: {2} | Importe: {3} | Estado: RECHAZADA | Motivo: importe no válido",
-                                        new Object[]{idTransaccion, nombreUsuario, idArticulo, importe});
-
-                                salida.writeObject("El importe de la puja debe ser un número positivo.");
-                                salida.flush();
-                                break;
-                            }
-
-                            // Buscar el artículo
-                            Articulo articuloBusqueda = null;
-
-                            for (Articulo articulo : listaArticulos) {
-                                if (articulo.getId() == idArticulo) {
-                                    articuloBusqueda = articulo;
+                                    salida.writeObject("\nNo existe ningún artículo con ese ID.");
+                                    salida.flush();
                                     break;
                                 }
-                            }
 
-                            if (articuloBusqueda == null) {
-                                logger.log(Level.WARNING,
-                                        "Transacción {0} | Usuario: {1} | Artículo: {2} | Importe: {3} | Estado: RECHAZADA | Motivo: artículo inexistente",
-                                        new Object[]{idTransaccion, nombreUsuario, idArticulo, importe});
+                                // Comprobar si la puja supera el precio actual
+                                if (importe > articuloBusqueda.getPrecioActual()) {
 
-                                salida.writeObject("\nNo existe ningún artículo con ese ID.");
-                                salida.flush();
-                                break;
-                            }
+                                    // Actualizar el artículo
+                                    articuloBusqueda.setPrecioActual(importe);
+                                    articuloBusqueda.setIdMejorPostor(idUsuarioActivo);
 
-                            // Comprobar si la puja supera el precio actual
-                            Puja.Estado estadoPuja;
+                                    estadoPuja = Puja.Estado.ACEPTADA;
 
-                            if (importe > articuloBusqueda.getPrecioActual()) {
+                                } else {
+                                    estadoPuja = Puja.Estado.SUPERADA;
+                                }
 
-                                // Actualizar el artículo
-                                articuloBusqueda.setPrecioActual(importe);
-                                articuloBusqueda.setIdMejorPostor(idUsuarioActivo);
+                                // Generar el ID y guardar la puja
+                                synchronized (listaPujas) {
 
-                                estadoPuja = Puja.Estado.ACEPTADA;
+                                    int idPuja = 0;
 
-                            } else {
-                                estadoPuja = Puja.Estado.SUPERADA;
-                            }
+                                    for (Puja puja : listaPujas) {
+                                        if (puja.getId() >= idPuja) {
+                                            idPuja = puja.getId() + 1;
+                                        }
+                                    }
 
-                            // Generar un ID para la nueva puja
-                            int idPuja = 0;
+                                    Puja nuevaPuja = new Puja(
+                                            idPuja,
+                                            idArticulo,
+                                            idUsuarioActivo,
+                                            importe,
+                                            new Date(),
+                                            estadoPuja
+                                    );
 
-                            // Obtener el último ID y sumarle 1 unidad
-                            for (Puja puja : listaPujas) {
-                                if (puja.getId() >= idPuja) {
-                                    idPuja = puja.getId() + 1;
+                                    nuevaPuja.setIdTransaccion(idTransaccion);
+                                    nuevaPuja.setFirmaDigital(firmaDigital);
+                                    nuevaPuja.setClavePublica(
+                                            Seguridad.convertirClavePublica(clavePublicaActiva)
+                                    );
+
+                                    listaPujas.add(nuevaPuja);
                                 }
                             }
-
-                            // Crear y guardar la puja
-                            Puja nuevaPuja = new Puja(
-                                    idPuja,
-                                    idArticulo,
-                                    idUsuarioActivo,
-                                    importe,
-                                    new Date(),
-                                    estadoPuja
-                            );
-
-                            nuevaPuja.setIdTransaccion(idTransaccion);
-                            nuevaPuja.setFirmaDigital(firmaDigital);
-                            nuevaPuja.setClavePublica(
-                                    Seguridad.convertirClavePublica(clavePublicaActiva)
-                            );
-
-                            listaPujas.add(nuevaPuja);
 
                             // Devolver el resultado
                             if (estadoPuja == Puja.Estado.ACEPTADA) {
