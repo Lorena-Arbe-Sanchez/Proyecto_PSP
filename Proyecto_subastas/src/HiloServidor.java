@@ -67,7 +67,6 @@ public class HiloServidor extends Thread {
 
                             Usuario usuario = (Usuario) entrada.readObject();
 
-                            // TODO : Se podría hacer con StringBuilder
                             String mensajeError = Validaciones.validarUsuario(usuario);
 
                             // Comprobar si el username o email ya existen
@@ -289,7 +288,6 @@ public class HiloServidor extends Thread {
                                 // Registrar la puja como rechazada
                                 synchronized (listaPujas) {
 
-                                    // TODO : Se puede reutilizar código
                                     int idPuja = 0;
 
                                     // Obtener el último ID y sumarle 1 unidad
